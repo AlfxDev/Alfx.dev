@@ -11,16 +11,33 @@
   z-index: 1;
 }
 
-/* Posición final (x = 0). GSAP mueve transform; el centrado usa la propiedad
-   `translate`, que se compone aparte y no choca con la animación. */
+/* Posición final (x = 0), dentro del charco de luz y con los pies sobre el piso.
+   GSAP mueve transform; el centrado usa la propiedad `translate`, que se compone
+   aparte. La altura máxima deja la cabeza por debajo del borde del domo. */
 .felpa__walker {
   position: absolute;
-  bottom: 4vh;
-  left: 22%;
+  bottom: calc(100svh - var(--pool-y));
+  left: 44%;
   translate: -50% 0;
-  height: clamp(55vh, 42vw, 70vh);
-  height: clamp(55svh, 42vw, 70svh);
+  height: clamp(50svh, 40vw, 57svh);
   aspect-ratio: 417 / 929;
+}
+
+/* Sombra de contacto bajo los pies (estática). */
+.felpa__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78%;
+  height: 6%;
+  translate: -50% 45%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.4) 55%,
+    transparent 100%
+  );
 }
 
 .felpa__bob {
@@ -35,25 +52,8 @@
   height: 100%;
 }
 
-/* Halo cálido detrás (tono del foco). Estático: no se anima. */
-.felpa-figure__halo {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  width: 190%;
-  aspect-ratio: 1 / 1.35;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse closest-side,
-    rgba(255, 210, 140, 0.2) 0%,
-    rgba(255, 170, 80, 0.09) 45%,
-    transparent 100%
-  );
-}
-
-/* Contorno cálido fijo y de poco radio: separa la ropa negra del fondo y tapa
-   el borde verdoso del recorte. NO se anima el filter. */
+/* Luz de borde que viene de arriba (la lámpara): marca cabeza y hombros sobre
+   el fondo oscuro y tapa el borde verdoso del recorte. Fija: NO se anima el filter. */
 .felpa-figure__img {
   position: absolute;
   bottom: 0;
@@ -63,7 +63,7 @@
   height: 100%;
   max-width: none;
   opacity: 0;
-  filter: drop-shadow(0 0 1px rgba(255, 228, 185, 0.9)) drop-shadow(0 0 4px rgba(255, 196, 120, 0.4));
+  filter: drop-shadow(0 -2px 3px rgba(255, 222, 170, 0.55)) drop-shadow(0 0 1px rgba(255, 222, 175, 0.35));
   transition: opacity 0.25s ease;
   user-select: none;
 }
@@ -72,13 +72,11 @@
   opacity: 1;
 }
 
-/* Celular: centrada y nunca más alta que 50vh. */
+/* Celular: centrada bajo la lámpara. */
 @media (max-width: 640px) {
   .felpa__walker {
     left: 50%;
-    bottom: 3vh;
-    height: min(46vh, 118vw);
-    height: min(46svh, 118vw);
+    height: 42svh;
   }
 }
 

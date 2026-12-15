@@ -43,7 +43,6 @@ export function FelpaFigure({ pose }: FelpaFigureProps) {
   const entries = Object.entries(POSES) as [FelpaPoseName, PoseAsset][]
   return (
     <div className="felpa-figure">
-      <div className="felpa-figure__halo" aria-hidden="true" />
       {entries.map(([name, img]) => {
         const active = name === pose
         return (
@@ -158,6 +157,8 @@ function FelpaEntrance() {
   return (
     <div className="felpa">
       <div ref={walkerRef} className="felpa__walker">
+        {/* Sombra de contacto: acompaña la caminata pero no el balanceo. */}
+        <div className="felpa__shadow" aria-hidden="true" />
         <div ref={bobRef} className="felpa__bob">
           <FelpaFigure pose={pose} />
         </div>
