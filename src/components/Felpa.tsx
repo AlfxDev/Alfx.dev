@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { useIntroDone } from '../hooks/useIntroStore'
+import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import '../styles/felpa.css'
 
@@ -72,17 +72,21 @@ export default function Felpa() {
 
 function FelpaEntrance() {
   const reduced = useReducedMotion()
-  // La pose inicial se fija al montar: con reduced motion arranca saludando.
-  const [pose, setPose] = useState<FelpaPoseName>(() => (reduced ? 'saludando' : 'caminando'))
+  // El modo se fija al montar. Sin caminata (aparece saludando con un fade) si el
+  // usuario pidió reducir movimiento o si saltó la intro.
+  const [{ skipped, fadeOnly }] = useState(() => {
+    const wasSkipped = introStore.wasSkipped()
+    return { skipped: wasSkipped, fadeOnly: reduced || wasSkipped }
+  })
+  const [pose, setPose] = useState<FelpaPoseName>(fadeOnly ? 'saludando' : 'caminando')
   const walkerRef = useRef<HTMLDivElement>(null)
   const bobRef = useRef<HTMLDivElement>(null)
-  const reducedAtMount = useRef(reduced)
 
   // Estado inicial antes del primer paint: evita ver la felpa un frame en su lugar final.
   useLayoutEffect(() => {
     const walker = walkerRef.current
     if (!walker) return
-    if (reducedAtMount.current) {
+    if (fadeOnly) {
       gsap.set(walker, { autoAlpha: 0 })
     } else {
       // Medir sin desplazamiento previo (StrictMode ejecuta este efecto dos veces).
@@ -90,15 +94,18 @@ function FelpaEntrance() {
       const rect = walker.getBoundingClientRect()
       gsap.set(walker, { x: -(rect.right + 24) })
     }
-  }, [])
+  }, [fadeOnly])
 
   useEffect(() => {
     const walker = walkerRef.current
     const bob = bobRef.current
     if (!walker || !bob) return
 
-    if (reducedAtMount.current) {
-      const fade = gsap.to(walker, { autoAlpha: 1, duration: 0.8, delay: START_DELAY, ease: 'power1.out' })
+    if (fadeOnly) {
+      // Saltar intro: aparece ya en su lugar con un fade corto. Reduced motion: fade suave.
+      const fade = skipped
+        ? gsap.to(walker, { autoAlpha: 1, duration: 0.3, ease: 'power1.out' })
+        : gsap.to(walker, { autoAlpha: 1, duration: 0.8, delay: START_DELAY, ease: 'power1.out' })
       return () => {
         fade.kill()
       }
@@ -152,7 +159,7 @@ function FelpaEntrance() {
       walker.style.willChange = ''
       bob.style.willChange = ''
     }
-  }, [])
+  }, [fadeOnly, skipped])
 
   return (
     <div className="felpa">

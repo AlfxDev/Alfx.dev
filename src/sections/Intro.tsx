@@ -100,10 +100,13 @@ export default function Intro() {
     [swing],
   )
 
-  const finish = useCallback(() => {
-    sound.sleep()
-    introStore.setDone(true)
-  }, [sound])
+  const finish = useCallback(
+    (skipped = false) => {
+      sound.sleep()
+      introStore.setDone(true, skipped)
+    },
+    [sound],
+  )
 
   const turnOn = useCallback(
     (instant = false) => {
@@ -121,7 +124,7 @@ export default function Intro() {
         gsap.set([swingRef.current, joltRef.current], { rotation: 0 })
         syncPool()
         gsap.set(scene, { '--lamp': 1 })
-        finish()
+        finish(true)
         return
       }
 
@@ -234,7 +237,12 @@ export default function Intro() {
       <div ref={swingRef} className="lamp">
         <div ref={joltRef} className="lamp__jolt">
           <div className="lamp__cable" aria-hidden="true" />
-          <div className="lamp__cone" aria-hidden="true" />
+          <div className="lamp__cone" aria-hidden="true">
+            <div className="lamp__cone-outer">
+              <div className="lamp__cone-shape" />
+            </div>
+            <div className="lamp__cone-inner" />
+          </div>
           <div className="lamp__glow" aria-hidden="true" />
           <div className="lamp__svg">
             <PendantLamp />

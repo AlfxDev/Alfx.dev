@@ -8,7 +8,7 @@
 
 /* Coordenadas compartidas de la escena (felpa.css también las usa). */
 :root {
-  --lamp-x: 58%; /* eje horizontal de la lámpara */
+  --light-x: 50%; /* eje de la luz: lámpara, cono, charco, pared y felpa */
   --rim-y: 30svh; /* borde inferior del domo */
   --lamp-w: clamp(130px, 12vw, 190px); /* ancho del domo */
   --floor-h: 18svh; /* banda del piso */
@@ -18,7 +18,6 @@
 
 @media (max-width: 640px) {
   :root {
-    --lamp-x: 50%;
     --rim-y: 26svh;
     --lamp-w: clamp(110px, 32vw, 150px);
     --pool-y: 91svh;
@@ -45,14 +44,15 @@
   pointer-events: none;
   opacity: var(--lamp);
   background: radial-gradient(
-    ellipse 55% 75% at var(--lamp-x) var(--rim-y),
+    ellipse 55% 75% at var(--light-x) var(--rim-y),
     rgba(255, 190, 110, 0.11) 0%,
     rgba(255, 150, 60, 0.04) 45%,
     transparent 75%
   );
 }
 
-/* Piso: apenas más claro que la pared; más oscuro hacia el frente para dar profundidad. */
+/* Piso: más claro que la pared y apenas más claro que el calzado de la felpa;
+   más oscuro hacia el frente para dar profundidad. */
 .scene__floor {
   position: absolute;
   left: 0;
@@ -61,14 +61,14 @@
   height: var(--floor-h);
   pointer-events: none;
   border-top: 1px solid rgba(255, 255, 255, 0.025);
-  background: linear-gradient(to bottom, #100f13 0%, #0d0c10 45%, #09090c 100%);
+  background: linear-gradient(to bottom, #1a191e 0%, #151419 45%, #0f0e12 100%);
 }
 
 /* Charco de luz en el piso, bajo la lámpara. JS solo le mueve x siguiendo el péndulo,
    por eso se centra con calc() y no con `translate` (GSAP lo absorbería en transform). */
 .scene__pool {
   position: absolute;
-  left: calc(var(--lamp-x) - var(--pool-w) / 2);
+  left: calc(var(--light-x) - var(--pool-w) / 2);
   top: calc(var(--pool-y) - var(--pool-w) * 0.085);
   width: var(--pool-w);
   height: calc(var(--pool-w) * 0.17);
@@ -77,9 +77,9 @@
   opacity: var(--lamp);
   background: radial-gradient(
     ellipse closest-side,
-    rgba(255, 214, 150, 0.3) 0%,
-    rgba(255, 190, 110, 0.14) 45%,
-    rgba(255, 160, 80, 0.04) 75%,
+    rgba(255, 214, 150, 0.45) 0%,
+    rgba(255, 190, 110, 0.22) 45%,
+    rgba(255, 160, 80, 0.07) 75%,
     transparent 100%
   );
 }
@@ -95,7 +95,7 @@
 .lamp {
   position: absolute;
   top: 0;
-  left: calc(var(--lamp-x) - var(--lamp-w) / 2);
+  left: calc(var(--light-x) - var(--lamp-w) / 2);
   width: var(--lamp-w);
   height: var(--rim-y);
 }
@@ -116,8 +116,10 @@
   opacity: calc(0.4 + 0.6 * var(--lamp));
 }
 
-/* Cono de luz: trapecio desde la boca del domo hasta el charco. Dos capas para
-   que el borde no se vea duro (núcleo + falda más ancha y tenue). */
+/* Cono de luz: trapecio desde la boca del domo hasta el charco, que se desvanece abajo.
+   Capa exterior: el blur (estático) va en el contenedor y el clip-path en el hijo,
+   porque en un mismo elemento el clip-path se aplica después del filter y volvería a
+   dejar el borde duro. Capa interior: núcleo tenue. */
 .lamp__cone {
   position: absolute;
   top: 100%;
@@ -127,16 +129,22 @@
   translate: -50% 0;
   pointer-events: none;
   opacity: var(--lamp);
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 
-.lamp__cone::before,
-.lamp__cone::after {
-  content: '';
+.lamp__cone-outer,
+.lamp__cone-shape,
+.lamp__cone-inner {
   position: absolute;
   inset: 0;
 }
 
-.lamp__cone::before {
+.lamp__cone-outer {
+  filter: blur(8px);
+}
+
+.lamp__cone-shape {
   clip-path: polygon(
     calc(50% - var(--lamp-w) * 0.48) 0,
     calc(50% + var(--lamp-w) * 0.48) 0,
@@ -145,13 +153,13 @@
   );
   background: linear-gradient(
     to bottom,
-    rgba(255, 214, 150, 0.09) 0%,
-    rgba(255, 190, 110, 0.035) 55%,
+    rgba(255, 214, 150, 0.11) 0%,
+    rgba(255, 190, 110, 0.045) 55%,
     transparent 100%
   );
 }
 
-.lamp__cone::after {
+.lamp__cone-inner {
   clip-path: polygon(
     calc(50% - var(--lamp-w) * 0.4) 0,
     calc(50% + var(--lamp-w) * 0.4) 0,
@@ -160,8 +168,8 @@
   );
   background: linear-gradient(
     to bottom,
-    rgba(255, 228, 175, 0.13) 0%,
-    rgba(255, 200, 130, 0.045) 50%,
+    rgba(255, 228, 175, 0.065) 0%,
+    rgba(255, 200, 130, 0.022) 50%,
     transparent 92%
   );
 }
@@ -199,6 +207,11 @@
 
 .pendant__edge {
   opacity: calc(0.35 + 0.65 * var(--lamp));
+}
+
+/* Lectura de metal (degradé y especular): tenue apagada, plena encendida. */
+.pendant__metal {
+  opacity: calc(0.3 + 0.7 * var(--lamp));
 }
 
 .pendant__lit {
@@ -244,7 +257,7 @@
 .intro__hint {
   position: absolute;
   top: calc(var(--rim-y) + 14svh);
-  left: var(--lamp-x);
+  left: var(--light-x);
   translate: -50% 0;
   margin: 0;
   display: flex;
