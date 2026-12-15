@@ -233,6 +233,7 @@ export default function Intro() {
       <div className="scene__wall" aria-hidden="true" />
       <div className="scene__floor" aria-hidden="true" />
       <div ref={poolRef} className="scene__pool" aria-hidden="true" />
+      <div className="scene__vignette" aria-hidden="true" />
 
       <div ref={swingRef} className="lamp">
         <div ref={joltRef} className="lamp__jolt">

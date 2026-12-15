@@ -30,13 +30,11 @@ const START_DELAY = 0.6
 const WALK_DURATION = 3.5
 /** Un ciclo de balanceo = un paso (s). */
 const STEP = 0.45
-/** Crossfade entre poses (s). Debe coincidir con la transición de felpa.css. */
-const POSE_FADE = 0.25
 
 type FelpaFigureProps = { pose: FelpaPoseName }
 
 /**
- * Figura de la felpa con crossfade entre poses (solo opacity).
+ * Figura de la felpa: muestra una pose por vez (cambio instantáneo, solo opacity).
  * Reutilizable: la sección "Quién soy" la usará con pose="senalando".
  */
 export function FelpaFigure({ pose }: FelpaFigureProps) {
@@ -143,8 +141,8 @@ function FelpaEntrance() {
     )
     // Al llegar se detiene el balanceo y se aplana la postura.
     tl.to(bob, { y: 0, rotation: 0, duration: 0.3, ease: 'power2.out' }, steps * STEP)
-    // Crossfade a saludando (la transición de opacity vive en CSS).
-    tl.call(() => setPose('saludando'), [], WALK_DURATION - POSE_FADE)
+    // Cambio a saludando al terminar el recorrido, sin transición (evita el fantasma).
+    tl.call(() => setPose('saludando'), [], WALK_DURATION)
 
     // Arranca cuando las imágenes están decodificadas, así el primer paso no se traba.
     let cancelled = false

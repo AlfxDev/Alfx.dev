@@ -14,13 +14,14 @@
 /* Posición final (x = 0), dentro del charco de luz y con los pies sobre el piso.
    GSAP mueve transform; el centrado usa la propiedad `translate`, que se compone
    aparte. Termina un 3 % a la izquierda del eje de la luz, con cabeza y torso dentro
-   del cono; la altura deja más de 110px de aire entre el pelo y el domo. */
+   del cono. Alto: 48svh, pero nunca tanto como para dejar menos de 100px de aire
+   entre la cabeza y la boca del domo (pantallas bajas). */
 .felpa__walker {
   position: absolute;
   bottom: calc(100svh - var(--pool-y));
   left: calc(var(--light-x) - 3%);
   translate: -50% 0;
-  height: 44svh;
+  height: min(48svh, calc(var(--pool-y) - var(--rim-y) - 100px));
   aspect-ratio: 417 / 929;
 }
 
@@ -55,7 +56,8 @@
 }
 
 /* Luz de borde que viene de arriba (la lámpara): marca cabeza y hombros.
-   Fija: NO se anima el filter. */
+   Fija: NO se anima el filter. El cambio de pose es instantáneo: un crossfade
+   deja ver las dos imágenes superpuestas (brazo y pierna fantasma). */
 .felpa-figure__img {
   position: absolute;
   bottom: 0;
@@ -66,7 +68,6 @@
   max-width: none;
   opacity: 0;
   filter: drop-shadow(0 -2px 3px rgba(255, 222, 170, 0.35));
-  transition: opacity 0.25s ease;
   user-select: none;
 }
 
@@ -79,11 +80,5 @@
   .felpa__walker {
     left: var(--light-x);
     height: 42svh;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .felpa-figure__img {
-    transition: none;
   }
 }

@@ -60,8 +60,42 @@
   bottom: 0;
   height: var(--floor-h);
   pointer-events: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.025);
-  background: linear-gradient(to bottom, #1a191e 0%, #151419 45%, #0f0e12 100%);
+  /* Arranca con el color de la pared para que el horizonte no sea una línea dura. */
+  background: linear-gradient(
+    to bottom,
+    rgb(7, 7, 10) 0,
+    rgb(17, 16, 20) 24px,
+    rgb(9, 9, 12) 100%
+  );
+}
+
+/* Horizonte definido solo cuando la lámpara alumbra. */
+.scene__floor::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  opacity: var(--lamp);
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 220, 170, 0.07) 30%,
+    rgba(255, 220, 170, 0.07) 70%,
+    transparent
+  );
+}
+
+/* Viñeteado lateral: oscurece los bordes y concentra la mirada en la luz.
+   Solo con la lámpara encendida: sobre la pared casi negra apagada no aporta y
+   el degradé se escalona en bandas visibles. */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--lamp);
+  background: radial-gradient(ellipse at var(--light-x) 0%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
 }
 
 /* Charco de luz en el piso, bajo la lámpara. JS solo le mueve x siguiendo el péndulo,
@@ -125,12 +159,13 @@
   top: 100%;
   left: 50%;
   width: var(--pool-w);
-  height: calc(var(--pool-y) - var(--rim-y));
+  /* Termina 15px por debajo del borde superior del charco: se funde con él. */
+  height: calc(var(--pool-y) - var(--pool-w) * 0.085 + 15px - var(--rim-y));
   translate: -50% 0;
   pointer-events: none;
   opacity: var(--lamp);
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
 }
 
 .lamp__cone-outer,
