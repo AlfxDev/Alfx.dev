@@ -35,8 +35,11 @@ const WALK_DURATION = 3.2
  */
 const WALK_EASE = 'power1.out'
 const WALK_EASE_DEGREE = 2
-/** Un ciclo de balanceo = un paso (s). */
+/** Duración aproximada de un paso (s); se ajusta para que entren pasos enteros hasta la llegada. */
 const STEP = 0.45
+/** Balanceo: rebote vertical (px) e inclinación (grados) por paso. */
+const BOB_Y = 7
+const BOB_ROT = 1.5
 /** Se considera que llegó cuando le faltan como máximo estos px (el ease deja una cola lenta). */
 const ARRIVE_PX = 1.5
 /** Espera entre la llegada y el cambio a saludando (s). */
@@ -127,8 +130,8 @@ function FelpaEntrance() {
     const arriveAt =
       WALK_DURATION * (1 - Math.pow(Math.min(1, ARRIVE_PX / distance), 1 / WALK_EASE_DEGREE))
     const swapAt = arriveAt + POSE_WAIT
-    // El balanceo (más su asentamiento de 0.3 s) termina antes de llegar.
-    const steps = Math.max(1, Math.floor((arriveAt - 0.3) / STEP))
+    // Pasos enteros hasta la llegada: el balanceo dura exactamente lo mismo que la caminata.
+    const steps = Math.max(1, Math.round(arriveAt / STEP))
     const tl = gsap.timeline({
       paused: true,
       delay: START_DELAY,
@@ -146,21 +149,33 @@ function FelpaEntrance() {
     const walk = gsap.to(walker, { x: 0, duration: WALK_DURATION, ease: WALK_EASE })
     tl.add(walk, 0)
 
-    // Balanceo: sube y baja una vez por paso, inclinándose alternado hacia cada lado.
-    tl.fromTo(
-      bob,
-      { y: 0 },
-      { y: -7, duration: STEP / 2, ease: 'sine.inOut', yoyo: true, repeat: steps * 2 - 1 },
+    // Balanceo: un reloj de pasos p va de 0 a `steps` en forma lineal hasta la llegada.
+    // y = -BOB_Y·|sin(πp)| (un rebote por paso) y rotación = BOB_ROT·sin(πp) (se inclina
+    // alternando de lado). Ambos valen 0 en cada p entero, así que en la llegada la felpa
+    // queda en fase neutra por construcción. En el último paso la amplitud baja a 0 para
+    // que no frene en seco.
+    const setY = gsap.quickSetter(bob, 'y', 'px') as (value: number) => void
+    const setRot = gsap.quickSetter(bob, 'rotation', 'deg') as (value: number) => void
+    const gait = { p: 0 }
+    tl.to(
+      gait,
+      {
+        p: steps,
+        duration: arriveAt,
+        ease: 'none',
+        onUpdate: () => {
+          const amp = Math.min(1, steps - gait.p)
+          const wave = Math.sin(Math.PI * gait.p)
+          setY(-BOB_Y * amp * Math.abs(wave))
+          setRot(BOB_ROT * amp * wave)
+        },
+        onComplete: () => {
+          setY(0)
+          setRot(0)
+        },
+      },
       0,
     )
-    tl.fromTo(
-      bob,
-      { rotation: -1.5 },
-      { rotation: 1.5, duration: STEP, ease: 'sine.inOut', yoyo: true, repeat: steps - 1 },
-      0,
-    )
-    // Al llegar se detiene el balanceo y se aplana la postura.
-    tl.to(bob, { y: 0, rotation: 0, duration: 0.3, ease: 'power2.out' }, steps * STEP)
     // Giro corto centrado en el cambio de pose (solo transform).
     tl.to(bob, { scaleX: 0.9, duration: TURN / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, swapAt - TURN / 2)
     // Cambio a saludando sin transición (evita el fantasma). Corta la cola del recorrido:
