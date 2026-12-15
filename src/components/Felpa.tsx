@@ -28,7 +28,13 @@ const POSES: Partial<Record<FelpaPoseName, PoseAsset>> = {
 /** Espera de cortesía para que la luz del foco se asiente. */
 const START_DELAY = 0.6
 /** Duración del recorrido caminando (s). */
-const WALK_DURATION = 3.5
+const WALK_DURATION = 3.2
+/**
+ * Frenado cuadrático: lo que falta recorrer es (1 - t/T)^2 de la distancia.
+ * Ojo con los nombres de GSAP: power1 = cuadrática, power2 = cúbica, power3 = cuártica.
+ */
+const WALK_EASE = 'power1.out'
+const WALK_EASE_DEGREE = 2
 /** Un ciclo de balanceo = un paso (s). */
 const STEP = 0.45
 /** Se considera que llegó cuando le faltan como máximo estos px (el ease deja una cola lenta). */
@@ -116,10 +122,10 @@ function FelpaEntrance() {
       }
     }
 
-    // En GSAP power3 es cuártica: con power3.out lo que falta recorrer es (1 - t/T)^4
-    // de la distancia. De ahí el instante exacto en que le quedan ARRIVE_PX.
+    // Instante exacto en que le quedan ARRIVE_PX: (1 - t/T)^grado · distancia = ARRIVE_PX.
     const distance = Math.max(1, Math.abs(gsap.getProperty(walker, 'x') as number))
-    const arriveAt = WALK_DURATION * (1 - Math.pow(Math.min(1, ARRIVE_PX / distance), 1 / 4))
+    const arriveAt =
+      WALK_DURATION * (1 - Math.pow(Math.min(1, ARRIVE_PX / distance), 1 / WALK_EASE_DEGREE))
     const swapAt = arriveAt + POSE_WAIT
     // El balanceo (más su asentamiento de 0.3 s) termina antes de llegar.
     const steps = Math.max(1, Math.floor((arriveAt - 0.3) / STEP))
@@ -137,7 +143,7 @@ function FelpaEntrance() {
     })
 
     // Recorrido: solo translateX, frenando suave al final.
-    const walk = gsap.to(walker, { x: 0, duration: WALK_DURATION, ease: 'power3.out' })
+    const walk = gsap.to(walker, { x: 0, duration: WALK_DURATION, ease: WALK_EASE })
     tl.add(walk, 0)
 
     // Balanceo: sube y baja una vez por paso, inclinándose alternado hacia cada lado.
