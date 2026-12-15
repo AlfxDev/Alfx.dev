@@ -1,0 +1,125 @@
+/* Posición de la felpa durante "Quién soy" (la usa About.tsx). */
+:root {
+  --about-felpa-x: 30%; /* centro de la felpa, en % del ancho */
+  --about-felpa-scale: 1;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --about-felpa-x: 27%;
+    --about-felpa-scale: 0.7;
+  }
+}
+
+/* Escenario fijado por ScrollTrigger: intro + felpa + textos. */
+.stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ---------- Textos ---------- */
+
+.about__text {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.6vh, 1.25rem);
+}
+
+.about__name {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.2vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.about__handle {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--warm);
+}
+
+.about__line {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.35;
+  color: #d6d1c9;
+  text-wrap: pretty;
+}
+
+/* Escena con scroll: capa sobre la felpa, a la derecha en escritorio. */
+.about--scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.about--scene .about__text {
+  position: absolute;
+  top: 36%;
+  left: 47%;
+  width: min(40rem, 46%);
+}
+
+/* Ocultos hasta que el scroll los trae (GSAP anima opacity y transform). */
+.about--scene .about__item {
+  opacity: 0;
+}
+
+/* Celular: el texto va arriba, entre la lámpara y la felpa (que se achica abajo a la izquierda). */
+@media (max-width: 640px) {
+  .about--scene .about__text {
+    top: 31%;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    gap: 0.6rem;
+  }
+
+  .about__name {
+    font-size: 1.875rem;
+  }
+
+  .about__line {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Versión estática (reduced motion) ---------- */
+
+.about--static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 4rem 16px;
+  background: var(--bg);
+}
+
+.about--static .about__felpa {
+  flex: none;
+  height: min(50svh, 460px);
+  aspect-ratio: 417 / 929;
+}
+
+@media (max-width: 640px) {
+  .about--static {
+    flex-direction: column-reverse;
+    justify-content: center;
+  }
+
+  .about--static .about__felpa {
+    height: 36svh;
+  }
+}

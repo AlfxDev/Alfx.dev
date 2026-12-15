@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
-import { introStore, useIntroDone } from '../hooks/useIntroStore'
+import { introStore, useIntroDone, useScrollPose } from '../hooks/useIntroStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import '../styles/felpa.css'
 
@@ -22,6 +22,12 @@ const POSES: Partial<Record<FelpaPoseName, PoseAsset>> = {
     width: 400,
     height: 929,
     alt: 'Muñeco de felpa de pelo oscuro y traje negro, de frente, saludando con la mano levantada',
+  },
+  senalando: {
+    src: '/assets/felpa/felpa_senalando.png',
+    width: 386,
+    height: 931,
+    alt: 'Muñeco de felpa de pelo oscuro y traje negro, de frente, señalando hacia arriba con el índice',
   },
 }
 
@@ -93,8 +99,12 @@ function FelpaEntrance() {
     return { skipped: wasSkipped, fadeOnly: reduced || wasSkipped }
   })
   const [pose, setPose] = useState<FelpaPoseName>(fadeOnly ? 'saludando' : 'caminando')
+  // La escena de scroll ("Quién soy") puede imponer otra pose; null = la de la intro.
+  const scrollPose = useScrollPose()
+  const shownPose = scrollPose ?? pose
   const walkerRef = useRef<HTMLDivElement>(null)
   const bobRef = useRef<HTMLDivElement>(null)
+  const lastScrollPose = useRef(scrollPose)
 
   // Estado inicial antes del primer paint: evita ver la felpa un frame en su lugar final.
   useLayoutEffect(() => {
@@ -117,9 +127,10 @@ function FelpaEntrance() {
 
     if (fadeOnly) {
       // Saltar intro: aparece ya en su lugar con un fade corto. Reduced motion: fade suave.
+      const ready = () => introStore.setFelpaReady()
       const fade = skipped
-        ? gsap.to(walker, { autoAlpha: 1, duration: 0.3, ease: 'power1.out' })
-        : gsap.to(walker, { autoAlpha: 1, duration: 0.8, delay: START_DELAY, ease: 'power1.out' })
+        ? gsap.to(walker, { autoAlpha: 1, duration: 0.3, ease: 'power1.out', onComplete: ready })
+        : gsap.to(walker, { autoAlpha: 1, duration: 0.8, delay: START_DELAY, ease: 'power1.out', onComplete: ready })
       return () => {
         fade.kill()
       }
@@ -186,6 +197,8 @@ function FelpaEntrance() {
         gsap.set(walker, { x: 0 })
         // flushSync: la pose cambia en este mismo frame, junto con el centro del giro.
         flushSync(() => setPose('saludando'))
+        // Ya saluda: se libera el scroll.
+        introStore.setFelpaReady()
       },
       [],
       swapAt,
@@ -206,13 +219,31 @@ function FelpaEntrance() {
     }
   }, [fadeOnly, skipped])
 
+  // Cambio de pose impuesto por el scroll: mismo cambio limpio (sin superponer imágenes)
+  // más el giro corto en scaleX. Sin giro con reduced motion.
+  useEffect(() => {
+    if (lastScrollPose.current === scrollPose) return
+    lastScrollPose.current = scrollPose
+    const bob = bobRef.current
+    if (!bob || reduced) return
+    const turn = gsap.fromTo(
+      bob,
+      { scaleX: 0.9 },
+      { scaleX: 1, duration: TURN, ease: 'sine.out', overwrite: 'auto' },
+    )
+    return () => {
+      turn.kill()
+      gsap.set(bob, { scaleX: 1 })
+    }
+  }, [scrollPose, reduced])
+
   return (
     <div className="felpa">
       <div ref={walkerRef} className="felpa__walker">
         {/* Sombra de contacto: acompaña la caminata pero no el balanceo. */}
         <div className="felpa__shadow" aria-hidden="true" />
         <div ref={bobRef} className="felpa__bob">
-          <FelpaFigure pose={pose} />
+          <FelpaFigure pose={shownPose} />
         </div>
       </div>
     </div>
