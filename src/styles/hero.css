@@ -4,14 +4,19 @@
    pintaba con el fondo oscuro global al costado del rojo). */
 html:has(.hero) {
   scrollbar-gutter: auto;
+  /* Arrastrar el dedo hacia abajo (mirar abajo) no debe disparar el rebote ni el
+     "deslizar para recargar" del navegador. */
+  overscroll-behavior-y: none;
 }
 
 .hero {
-  /* Fondo pedido. Ojo: el fondo de las imágenes es ≈ #D70412; los bordes de la
-     imagen se funden con una máscara para que no se vea un rectángulo. */
-  --hero-bg: #e01e1e;
+  /* Mismo rojo que el fondo de las imágenes del personaje (≈ #D70412). */
+  --hero-bg: #d70412;
   /* Alto del personaje: fijado por alto para que no haya saltos entre imágenes. */
   --hero-img-h: 100svh;
+  /* Máscara de la imagen: funde arriba y a los costados, sin bordes rectos. */
+  --hero-mask-x: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  --hero-mask-y: linear-gradient(to bottom, transparent, #000 8%);
 
   position: relative;
   height: 100vh;
@@ -19,13 +24,13 @@ html:has(.hero) {
   overflow: hidden;
   background: var(--hero-bg);
   color: #fff;
-  /* El dedo controla la mirada al tocar y arrastrar. */
-  touch-action: none;
+  /* El scroll vertical sigue funcionando; el dedo maneja la mirada con su desplazamiento. */
+  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Las 5 vistas apiladas, ancladas abajo al centro. Se centra con calc() y no con
+/* Las vistas apiladas, ancladas abajo al centro. Se centra con calc() y no con
    `translate`, porque GSAP anima transform (respiración) en este mismo elemento. */
 .hero__figure {
   position: absolute;
@@ -35,10 +40,17 @@ html:has(.hero) {
   left: calc(50% - var(--hero-img-h) * 1400 / 788 / 2);
   transform-origin: 50% 100%;
   pointer-events: none;
-  /* Funde los costados con el fondo (solo se notan cuando la imagen es más angosta
-     que la pantalla). */
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: var(--hero-mask-x), var(--hero-mask-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--hero-mask-x), var(--hero-mask-y);
+  mask-composite: intersect;
+}
+
+/* Empujón al cambiar de vista (translateX + rotate), aparte de la respiración. */
+.hero__turn {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
 }
 
 .hero__view {
@@ -60,6 +72,13 @@ html:has(.hero) {
 }
 
 /* ---------- Texto ---------- */
+
+/* Escritorio: el bloque cubre la pantalla; nombre a la izquierda, frase a la derecha. */
+.hero__copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 
 .hero__intro {
   position: absolute;
@@ -88,35 +107,30 @@ html:has(.hero) {
   position: absolute;
   top: 40%;
   right: clamp(20px, 5vw, 88px);
-  max-width: min(24ch, 24vw);
+  max-width: min(22ch, 24vw);
   margin: 0;
-  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
-  line-height: 1.4;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
-/* ---------- Celular: textos arriba, personaje abajo ---------- */
+/* ---------- Celular: textos juntos, apoyados sobre la cabeza ---------- */
 @media (max-width: 640px) {
   .hero {
-    --hero-img-h: 58svh;
+    --hero-img-h: 64svh;
   }
 
-  /* Acá la imagen no llega arriba: también se funde su borde superior. */
-  .hero__figure {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 10%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 10%);
-    mask-composite: intersect;
+  /* El bloque termina justo arriba del pelo (≈ 2 % del alto de la imagen). */
+  .hero__copy {
+    inset: auto 20px calc(var(--hero-img-h) * 0.98 + 14px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
   }
 
-  .hero__intro {
-    top: 7%;
-    left: 20px;
-    right: 20px;
+  .hero__intro,
+  .hero__line {
+    position: static;
     max-width: none;
   }
 
@@ -125,15 +139,11 @@ html:has(.hero) {
   }
 
   .hero__role {
-    margin-top: 0.6rem;
+    margin-top: 0.5rem;
     font-size: 1.0625rem;
   }
 
   .hero__line {
-    top: 25%;
-    left: 20px;
-    right: 20px;
     max-width: 30ch;
-    font-size: 1rem;
   }
 }
