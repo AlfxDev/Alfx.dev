@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -30,6 +31,12 @@ const START_DELAY = 0.6
 const WALK_DURATION = 3.5
 /** Un ciclo de balanceo = un paso (s). */
 const STEP = 0.45
+/** Se considera que llegó cuando le faltan como máximo estos px (el ease deja una cola lenta). */
+const ARRIVE_PX = 1.5
+/** Espera entre la llegada y el cambio a saludando (s). */
+const POSE_WAIT = 0.15
+/** Giro al cambiar de pose: scaleX 1 → 0.9 → 1 (s). */
+const TURN = 0.12
 
 type FelpaFigureProps = { pose: FelpaPoseName }
 
@@ -109,7 +116,13 @@ function FelpaEntrance() {
       }
     }
 
-    const steps = Math.max(1, Math.round((WALK_DURATION - 0.3) / STEP))
+    // En GSAP power3 es cuártica: con power3.out lo que falta recorrer es (1 - t/T)^4
+    // de la distancia. De ahí el instante exacto en que le quedan ARRIVE_PX.
+    const distance = Math.max(1, Math.abs(gsap.getProperty(walker, 'x') as number))
+    const arriveAt = WALK_DURATION * (1 - Math.pow(Math.min(1, ARRIVE_PX / distance), 1 / 4))
+    const swapAt = arriveAt + POSE_WAIT
+    // El balanceo (más su asentamiento de 0.3 s) termina antes de llegar.
+    const steps = Math.max(1, Math.floor((arriveAt - 0.3) / STEP))
     const tl = gsap.timeline({
       paused: true,
       delay: START_DELAY,
@@ -124,7 +137,8 @@ function FelpaEntrance() {
     })
 
     // Recorrido: solo translateX, frenando suave al final.
-    tl.to(walker, { x: 0, duration: WALK_DURATION, ease: 'power3.out' }, 0)
+    const walk = gsap.to(walker, { x: 0, duration: WALK_DURATION, ease: 'power3.out' })
+    tl.add(walk, 0)
 
     // Balanceo: sube y baja una vez por paso, inclinándose alternado hacia cada lado.
     tl.fromTo(
@@ -141,8 +155,20 @@ function FelpaEntrance() {
     )
     // Al llegar se detiene el balanceo y se aplana la postura.
     tl.to(bob, { y: 0, rotation: 0, duration: 0.3, ease: 'power2.out' }, steps * STEP)
-    // Cambio a saludando al terminar el recorrido, sin transición (evita el fantasma).
-    tl.call(() => setPose('saludando'), [], WALK_DURATION)
+    // Giro corto centrado en el cambio de pose (solo transform).
+    tl.to(bob, { scaleX: 0.9, duration: TURN / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, swapAt - TURN / 2)
+    // Cambio a saludando sin transición (evita el fantasma). Corta la cola del recorrido:
+    // el salto restante es de ARRIVE_PX como máximo y queda oculto por el giro.
+    tl.call(
+      () => {
+        walk.kill()
+        gsap.set(walker, { x: 0 })
+        // flushSync: la pose cambia en este mismo frame, junto con el centro del giro.
+        flushSync(() => setPose('saludando'))
+      },
+      [],
+      swapAt,
+    )
 
     // Arranca cuando las imágenes están decodificadas, así el primer paso no se traba.
     let cancelled = false
