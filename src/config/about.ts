@@ -1,7 +1,22 @@
 /**
- * Copy de la sección "Quién soy". Editable sin tocar componentes.
- * Las líneas entran con el scroll en este orden.
+ * Copy del portfolio: héroe y sección "Quién soy". Editable sin tocar componentes.
  */
+export interface Hero {
+  /** Nombre grande, a la izquierda. */
+  name: string
+  /** Debajo del nombre. */
+  role: string
+  /** Línea corta en primera persona, a la derecha. */
+  line: string
+}
+
+export const hero: Hero = {
+  name: 'Alejandro Casco',
+  role: 'Desarrollador full-stack Junior',
+  line: 'Construyo productos web de punta a punta: diseño, código y base de datos.',
+}
+
+/** "Quién soy": las líneas entran con el scroll en este orden. */
 export interface About {
   /** Encabezado principal (grande). */
   name: string
