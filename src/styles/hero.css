@@ -28,25 +28,36 @@
   color: var(--accent);
 }
 
+.hero__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
 .hero__nav-link {
   display: inline-block;
   padding: 0.35rem 0;
   font-size: 0.9375rem;
-  color: var(--fg);
+  color: var(--muted);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .hero__nav-link:hover {
+  color: var(--fg);
   border-color: var(--accent);
+}
+
+.hero__nav-link--cta {
+  color: var(--fg);
 }
 
 /* Palabra gigante detrás de la foto */
 .hero__word {
   position: absolute;
   z-index: 0;
-  top: 13%;
+  top: clamp(72px, 15svh, 150px);
   left: 50%;
   translate: -50% 0;
   font-size: clamp(4rem, 16.5vw, 18rem);
@@ -58,13 +69,14 @@
   user-select: none;
 }
 
-/* Foto recortada, apoyada en el borde inferior y fundida con el fondo */
+/* Foto recortada, al centro, apoyada en el borde inferior y fundida con el fondo */
 .hero__photo {
   position: absolute;
   z-index: 1;
   bottom: 0;
-  right: clamp(0px, 9vw, 180px);
-  height: min(86svh, 920px);
+  left: 50%;
+  translate: -50% 0;
+  height: min(82svh, 900px);
   aspect-ratio: 1086 / 1448;
 }
 
@@ -83,112 +95,101 @@
   mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
 }
 
-/* Texto */
-.hero__text {
+/* Esquinas de abajo: quién soy y dónde estoy */
+.hero__corner {
   position: absolute;
   z-index: 2;
+  bottom: clamp(28px, 7svh, 72px);
+}
+
+.hero__corner--left {
   left: var(--gutter);
-  bottom: clamp(32px, 9vh, 104px);
+}
+
+.hero__corner--right {
+  right: var(--gutter);
+}
+
+.hero__who {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: min(34rem, 46vw);
+  gap: 8px;
+  margin: 0;
+  font-weight: 400;
 }
 
-.hero__eyebrow,
-.hero__meta {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.hero__title {
-  margin: 0;
-  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+.hero__who-name {
+  font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.95;
 }
 
-.hero__name {
-  display: block;
-}
-
-.hero__lead {
-  margin: 0;
-  font-size: 1.0625rem;
+.hero__who-role,
+.hero__where span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9375rem;
   color: #c9c4cc;
 }
 
-.hero__lead strong {
-  color: var(--fg);
-  font-weight: 600;
-}
-
-.hero__ctas {
+.hero__where {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
 }
 
-.hero__btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--fg);
-  text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.hero__available {
+  padding: 5px 12px;
+  font-size: 0.8125rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  transition: background-color 0.2s, border-color 0.2s;
 }
 
-.hero__btn:hover {
-  border-color: rgba(255, 255, 255, 0.45);
+.hero__available-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.18);
 }
 
-.hero__btn--primary {
-  color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.hero__btn--primary:hover {
-  background: #c81e23;
-  border-color: #c81e23;
-}
-
-/* Celular y tablet vertical: foto arriba al centro, texto abajo */
+/* Celular y tablet vertical: foto arriba al centro, textos abajo uno sobre otro */
 @media (max-width: 899px) {
+  .hero__nav-link:not(.hero__nav-link--cta) {
+    display: none;
+  }
+
   .hero__word {
     top: 14svh;
     font-size: 17vw;
   }
 
   .hero__photo {
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
     bottom: auto;
-    top: 9svh;
-    height: 62svh;
+    top: 10svh;
+    height: 60svh;
   }
 
-  .hero__text {
-    left: var(--gutter);
+  .hero__corner--left {
     right: var(--gutter);
-    bottom: 28px;
-    gap: 14px;
-    max-width: none;
+    bottom: calc(clamp(28px, 7svh, 72px) + 56px);
   }
 
-  .hero__title {
-    font-size: clamp(2.25rem, 10vw, 3.5rem);
+  .hero__corner--right {
+    left: var(--gutter);
   }
 
-  .hero__lead {
-    font-size: 1rem;
+  .hero__where {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero__who-name {
+    font-size: clamp(2.25rem, 11vw, 3rem);
   }
 }

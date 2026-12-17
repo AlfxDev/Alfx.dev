@@ -2,9 +2,11 @@ import type { CSSProperties } from 'react'
 import type { Agent, Face } from '../config/agents'
 
 /**
- * Cursor de mini agente: flecha de su color y un globito con carita y nombre.
- * El wrapper se mueve con x/y; la flecha rota sola (pivote en la punta),
- * así el globito siempre queda derecho.
+ * Cursor de mini agente: flecha de su color y, pegado a la punta, un mini robot
+ * (cabeza redonda con antena y la carita del agente). El nombre y lo que está haciendo
+ * se despliegan solo mientras trabaja (clase `is-working`); ocioso queda chiquito y
+ * semitransparente para no tapar el contenido.
+ * El wrapper se mueve con x/y; la flecha rota sola (pivote en la punta).
  */
 export function AgentCursor({ agent }: { agent: Agent }) {
   const style = { '--agent': agent.color, '--agent-ink': agent.ink } as CSSProperties
@@ -19,46 +21,62 @@ export function AgentCursor({ agent }: { agent: Agent }) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="agent-cursor__bubble">
-        <AgentFace face={agent.face} />
-        <span className="agent-cursor__name">{agent.name}</span>
+      <span className="agent-cursor__tag">
+        <AgentBot face={agent.face} />
+        <span className="agent-cursor__label">
+          <span className="agent-cursor__name">{agent.name}</span>
+          <span className="agent-cursor__action" />
+        </span>
       </span>
     </div>
   )
 }
 
-/** Carita de 14 px dibujada con el color de texto del agente. */
-export function AgentFace({ face }: { face: Face }) {
+/** Cabeza de robot de 24 px: antena, casco del color del agente y visor oscuro con la carita. */
+export function AgentBot({ face, size = 24 }: { face: Face; size?: number }) {
+  return (
+    <svg className="agent-bot" viewBox="0 0 24 24" width={size} height={size}>
+      <line x1="12" y1="1.8" x2="12" y2="5" stroke="var(--agent)" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="1.8" r="1.6" fill="var(--agent)" />
+      <rect x="2.5" y="5" width="19" height="16.5" rx="7" fill="var(--agent)" />
+      <rect x="5" y="8" width="14" height="10.5" rx="4.5" fill="#0d0d12" />
+      <g transform="translate(5 7.2)" fill="var(--agent)" stroke="var(--agent)">
+        <BotFace face={face} />
+      </g>
+    </svg>
+  )
+}
+
+/** Ojos y boca dibujados en un área de 14 × 12, del color del agente (brillan sobre el visor). */
+function BotFace({ face }: { face: Face }) {
   const eyes =
     face === 'wink' ? (
       <>
-        <circle cx="5" cy="6" r="1.1" />
-        <path d="M8 6 h2.4" strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="4.6" cy="5" r="1.2" strokeWidth="0" />
+        <path d="M8.2 5 h2.4" strokeWidth="1.2" strokeLinecap="round" fill="none" />
       </>
     ) : face === 'focus' ? (
-      <>
-        <path d="M3.8 6 h2.4 M7.8 6 h2.4" strokeWidth="1.2" strokeLinecap="round" />
-      </>
+      <path d="M3.4 5 h2.4 M8.2 5 h2.4" strokeWidth="1.2" strokeLinecap="round" fill="none" />
     ) : (
       <>
-        <circle cx="5" cy="6" r="1.1" />
-        <circle cx="9" cy="6" r="1.1" />
+        <circle cx="4.6" cy="5" r="1.2" strokeWidth="0" />
+        <circle cx="9.4" cy="5" r="1.2" strokeWidth="0" />
       </>
     )
   const mouth =
     face === 'wow' ? (
-      <circle cx="7" cy="9.6" r="1.3" fill="none" strokeWidth="1.1" />
+      <circle cx="7" cy="8.4" r="1.1" fill="none" strokeWidth="1" />
     ) : face === 'grin' ? (
-      <path d="M4.2 8.6 Q7 11.8 9.8 8.6 Z" />
+      <path d="M4.6 7.6 Q7 10.2 9.4 7.6 Z" strokeWidth="0" />
     ) : face === 'focus' ? (
-      <path d="M5.2 9.6 h3.6" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M5.4 8.6 h3.2" strokeWidth="1.1" strokeLinecap="round" fill="none" />
     ) : (
-      <path d="M4.6 8.8 Q7 11 9.4 8.8" fill="none" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M4.8 7.8 Q7 9.8 9.2 7.8" fill="none" strokeWidth="1.1" strokeLinecap="round" />
     )
   return (
-    <svg className="agent-face" viewBox="0 0 14 14" width="14" height="14" fill="currentColor" stroke="currentColor" strokeWidth="0">
+    <>
       {eyes}
       {mouth}
-    </svg>
+    </>
   )
 }

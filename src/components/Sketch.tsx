@@ -3,19 +3,22 @@ import type { ReactNode } from 'react'
 /**
  * Bloque "en boceto": contenido real + caja de wireframe encima (gris con etiqueta celeste,
  * como una selección de Figma). La sección decide cuándo cambiar uno por otro.
- * `step` fija el orden de construcción; `image` dibuja la cruz de imagen vacía.
+ * `step` fija el orden de construcción; `image` dibuja la cruz de imagen vacía;
+ * `carry` lo hace aparecer corrido para que los agentes lo arrastren a su lugar.
  */
 interface SketchProps {
   label: string
   step: number
   className?: string
   image?: boolean
+  /** Bloque que los agentes llevan a su lugar: "x,y,rot" (fracción de pantalla y grados). */
+  carry?: string
   children: ReactNode
 }
 
-export function Sketch({ label, step, className, image, children }: SketchProps) {
+export function Sketch({ label, step, className, image, carry, children }: SketchProps) {
   return (
-    <div className={className ? `sketch ${className}` : 'sketch'} data-step={step}>
+    <div className={className ? `sketch ${className}` : 'sketch'} data-step={step} data-carry={carry}>
       <div className="sketch__content">{children}</div>
       <span className={image ? 'sketch__box sketch__box--image' : 'sketch__box'} aria-hidden="true">
         {image && (

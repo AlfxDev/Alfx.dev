@@ -27,6 +27,9 @@
 }
 
 .intro__logo-dot {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
   color: var(--accent);
 }
 
@@ -57,32 +60,76 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
 
-/* Globito del mini agente: carita + nombre, del color del agente */
-.agent-cursor__bubble {
+/* Mini agente pegado a la punta: robot + etiqueta que se despliega al trabajar */
+.agent-cursor__tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 14px;
-  padding: 2px 7px 2px 3px;
-  color: var(--agent-ink);
-  background: var(--agent);
-  border-radius: 999px 999px 999px 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  margin-top: 12px;
+  margin-left: -2px;
+  padding: 2px;
+  background: rgba(13, 13, 18, 0.88);
+  border: 1.5px solid var(--agent);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6);
 }
 
-.agent-face {
+.agent-bot {
+  display: block;
   flex: none;
-  padding: 1px;
-  background: rgba(255, 255, 255, 0.28);
-  border-radius: 50%;
-  box-sizing: content-box;
+}
+
+/* Nombre + acción: plegados mientras el agente está ocioso */
+.agent-cursor__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.35s ease, opacity 0.25s ease, padding 0.35s ease;
 }
 
 .agent-cursor__name {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 14px;
-  white-space: nowrap;
+  line-height: 20px;
+  color: var(--agent);
+}
+
+.agent-cursor__action {
+  font-size: 11px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.agent-cursor__action:empty {
+  display: none;
+}
+
+.agent-cursor.is-working .agent-cursor__label {
+  max-width: 220px;
+  padding: 0 8px 0 5px;
+  opacity: 1;
+}
+
+/* Ociosos: más chicos y transparentes, para no competir con el contenido */
+.agent-cursor > * {
+  transition: opacity 0.4s ease, scale 0.4s ease;
+}
+
+.agent-cursor:not(.is-working) > * {
+  opacity: 0.55;
+}
+
+.agent-cursor:not(.is-working) .agent-cursor__tag {
+  scale: 0.85;
+  transform-origin: top left;
+}
+
+/* En la intro, todos a pleno */
+.intro:not(.is-done) .agent-cursor > * {
+  opacity: 1;
 }
 
 .intro__skip {
@@ -106,13 +153,18 @@
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-/* En celular, solo la carita: el nombre satura la pantalla */
+/* En celular, solo el robot: la acción no entra */
 @media (max-width: 640px) {
-  .agent-cursor__name {
-    display: none;
+  .agent-cursor.is-working .agent-cursor__label {
+    max-width: 0;
+    padding: 0;
+    opacity: 0;
   }
+}
 
-  .agent-cursor__bubble {
-    padding: 2px;
+/* En celular los costados son angostos: ociosos, todavía más tenues */
+@media (max-width: 640px) {
+  .agent-cursor:not(.is-working) > * {
+    opacity: 0.35;
   }
 }

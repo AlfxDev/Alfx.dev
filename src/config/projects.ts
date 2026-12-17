@@ -1,3 +1,26 @@
+import {
+  Apple,
+  BellRing,
+  BookOpen,
+  CalendarClock,
+  Clock,
+  Dumbbell,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Landmark,
+  LayoutDashboard,
+  Map as MapIcon,
+  QrCode,
+  ShieldCheck,
+  Star,
+  Users,
+  Wallet,
+  Box,
+  Library,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
 /** Datos de los proyectos que muestra el portfolio, en el orden en que aparecen. */
 export interface Shot {
   src: string
@@ -17,8 +40,8 @@ export interface Project {
   /** Párrafo principal. Lo que va entre **dobles asteriscos** se resalta. */
   lead: string
   /** Datos cortos debajo del párrafo (duración, financiación...). */
-  facts?: string[]
-  features: { title: string; text: string }[]
+  facts?: { icon: LucideIcon; text: string }[]
+  features: { icon: LucideIcon; title: string; text: string }[]
   stack: string[]
   url: string
   /** `phone`: capturas de app en marcos de celular. `web`: navegador + celular encima. */
@@ -42,12 +65,12 @@ export const PROJECTS: Project[] = [
     live: true,
     lead: 'Un marketplace hiperlocal que conecta a los comercios del barrio con sus compradores en **Colonias Unidas, Chaco**.',
     features: [
-      { title: 'Mapas', text: 'OpenStreetMap y Leaflet para encontrar comercios cerca.' },
-      { title: 'Códigos QR', text: 'Generación y escaneo por producto y por tienda.' },
-      { title: 'Tiempo real', text: 'Notificaciones dentro de la app con Supabase Realtime.' },
-      { title: 'Reseñas', text: 'Sistema de reseñas con control de privacidad.' },
-      { title: 'Panel del vendedor', text: 'Productos, visitas, contactos por WhatsApp y seguidores.' },
-      { title: 'Seguridad', text: 'Row-Level Security en todas las tablas.' },
+      { icon: MapIcon, title: 'Mapas', text: 'OpenStreetMap y Leaflet para encontrar comercios cerca.' },
+      { icon: QrCode, title: 'Códigos QR', text: 'Generación y escaneo por producto y por tienda.' },
+      { icon: BellRing, title: 'Tiempo real', text: 'Notificaciones dentro de la app con Supabase Realtime.' },
+      { icon: Star, title: 'Reseñas', text: 'Sistema de reseñas con control de privacidad.' },
+      { icon: LayoutDashboard, title: 'Panel del vendedor', text: 'Productos, visitas, contactos por WhatsApp y seguidores.' },
+      { icon: ShieldCheck, title: 'Seguridad', text: 'Row-Level Security en todas las tablas.' },
     ],
     stack: ['React Native', 'Expo SDK 51', 'TypeScript', 'Supabase', 'PostgreSQL'],
     url: 'https://unidasmarketweb.vercel.app',
@@ -77,14 +100,17 @@ export const PROJECTS: Project[] = [
     status: 'En producción',
     live: true,
     lead: 'El repositorio digital del instituto: **apuntes, TPs y reglamentos** ordenados por carrera, año y materia, con acceso para estudiantes, docentes y administradores.',
-    facts: ['8 meses de desarrollo', 'Financiado por la institución'],
+    facts: [
+      { icon: Clock, text: '8 meses de desarrollo' },
+      { icon: Landmark, text: 'Financiado por la institución' },
+    ],
     features: [
-      { title: '3 roles', text: 'Estudiante, docente y administrador, cada uno con sus permisos.' },
-      { title: '5 carreras', text: 'Contenido organizado por carrera y año.' },
-      { title: '141 materias', text: 'Cada materia con su material propio.' },
-      { title: 'Apuntes y TPs', text: 'Apuntes, trabajos prácticos y reglamentos en un solo lugar.' },
-      { title: '34 tests', text: 'Pruebas automatizadas que cuidan cada cambio.' },
-      { title: 'Supabase', text: 'Base de datos y autenticación de los usuarios.' },
+      { icon: Users, title: '3 roles', text: 'Estudiante, docente y administrador, cada uno con sus permisos.' },
+      { icon: GraduationCap, title: '5 carreras', text: 'Contenido organizado por carrera y año.' },
+      { icon: BookOpen, title: '141 materias', text: 'Cada materia con su material propio.' },
+      { icon: FileText, title: 'Apuntes y TPs', text: 'Apuntes, trabajos prácticos y reglamentos en un solo lugar.' },
+      { icon: FlaskConical, title: '34 tests', text: 'Pruebas automatizadas que cuidan cada cambio.' },
+      { icon: Library, title: 'Supabase', text: 'Base de datos y autenticación de los usuarios.' },
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'Vercel'],
     url: 'https://bibliotecaiescoloniasunidas.com',
@@ -121,14 +147,17 @@ export const PROJECTS: Project[] = [
     status: 'En producción',
     live: true,
     lead: 'La plataforma para gestionar el gimnasio: un **portal para los profesores** y otro **para los socios**, con cuotas, rutinas, dietas y mails automáticos.',
-    facts: ['4 meses de desarrollo', 'Infraestructura en planes gratuitos'],
+    facts: [
+      { icon: Clock, text: '4 meses de desarrollo' },
+      { icon: Wallet, text: 'Infraestructura en planes gratuitos' },
+    ],
     features: [
-      { title: 'Portal de profesores', text: 'Clientes, rutinas, progreso y nutrición de cada socio.' },
-      { title: 'Portal de socios', text: 'Cada socio ve su rutina y su dieta.' },
-      { title: 'Rutinas por mesociclo', text: 'Semanas, días y ejercicios con peso y RIR, exportables a PDF.' },
-      { title: 'Ejecución en 3D', text: 'Cada ejercicio muestra cómo hacerlo.' },
-      { title: 'Nutrición y macros', text: 'Calorías y macros calculados con la fórmula Mifflin-St Jeor.' },
-      { title: 'Cuotas y mails', text: 'Vencimientos de cada socio y avisos automáticos por mail.' },
+      { icon: LayoutDashboard, title: 'Portal de profesores', text: 'Clientes, rutinas, progreso y nutrición de cada socio.' },
+      { icon: Users, title: 'Portal de socios', text: 'Cada socio ve su rutina y su dieta.' },
+      { icon: Dumbbell, title: 'Rutinas por mesociclo', text: 'Semanas, días y ejercicios con peso y RIR, exportables a PDF.' },
+      { icon: Box, title: 'Ejecución en 3D', text: 'Cada ejercicio muestra cómo hacerlo.' },
+      { icon: Apple, title: 'Nutrición y macros', text: 'Calorías y macros calculados con la fórmula Mifflin-St Jeor.' },
+      { icon: CalendarClock, title: 'Cuotas y mails', text: 'Vencimientos de cada socio y avisos automáticos por mail.' },
     ],
     stack: ['React', 'Firebase', 'Vercel'],
     url: 'https://meccagymapp.vercel.app',

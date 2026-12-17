@@ -62,14 +62,30 @@ export default function Intro() {
 
       const W = window.innerWidth
       const H = window.innerHeight
-      const cx = W / 2
-      const cy = H / 2
       const randX = () => gsap.utils.random(0.06, 0.94) * W
       const randY = () => gsap.utils.random(0.08, 0.92) * H
 
-      const R = Math.min(W, H) * 0.22 // anillo de llegada
-      const r = R * 0.5 // anillo del "click"
+      // Centro y tamaño reales del logo (antes de achicarlo para la entrada).
+      const word = root.querySelector('.intro__logo-word') ?? logo
+      const box = word?.getBoundingClientRect()
+      const cx = box ? box.left + box.width / 2 : W / 2
+      const cy = box ? box.top + box.height / 2 : H / 2
+      const lw = box?.width ?? 200
+      const lh = box?.height ?? 100
+
       const angles = cursors.map((_, i) => (i / cursors.length) * Math.PI * 2 - Math.PI / 2)
+      // Elipses alrededor del logo: llegada (amplia) y "click" (pegada al borde, sin taparlo).
+      // El robot cuelga a la derecha y abajo de la punta: del lado izquierdo y de arriba se dejan más lejos.
+      const ring = (a: number, gapX: number, gapY: number) => {
+        const cos = Math.cos(a)
+        const sin = Math.sin(a)
+        return {
+          x: cx + cos * (lw / 2 + gapX + (cos < 0 ? 46 : 0)),
+          y: cy + sin * (lh / 2 + gapY + (sin < 0 ? 30 : 0)),
+        }
+      }
+      const far = (a: number) => ring(a, Math.min(W, H) * 0.2, Math.min(W, H) * 0.14)
+      const near = (a: number) => ring(a, 26, 18)
       /** Rotación para que la punta de la flecha mire al centro. */
       const aimDeg = (a: number) => ((a + Math.PI) * 180) / Math.PI - ARROW_BASE_DEG
 
@@ -81,7 +97,7 @@ export default function Intro() {
         const a = angles[i]
         const out = gsap.utils.random(0, Math.PI * 2)
         const dist = Math.max(W, H) * 0.75
-        const end = { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }
+        const end = far(a)
         const at = gsap.utils.random(0, 0.4)
         const dur = gsap.utils.random(1.4, 1.9)
 
@@ -107,8 +123,8 @@ export default function Intro() {
       tl.to(
         cursors,
         {
-          x: (i: number) => cx + Math.cos(angles[i]) * r,
-          y: (i: number) => cy + Math.sin(angles[i]) * r,
+          x: (i: number) => near(angles[i]).x,
+          y: (i: number) => near(angles[i]).y,
           duration: 0.45,
           ease: 'power3.in',
         },
@@ -139,7 +155,7 @@ export default function Intro() {
     <div ref={rootRef} className={introDone ? 'intro is-done' : 'intro'}>
       <div className="intro__curtain" aria-hidden="true">
         <div className="intro__logo">
-          <span>alfx</span>
+          <span className="intro__logo-word">alfx</span>
           <span className="intro__logo-dot">.</span>
         </div>
       </div>

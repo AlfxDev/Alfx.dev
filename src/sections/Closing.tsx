@@ -4,7 +4,9 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Sketch } from '../components/Sketch'
-import { AgentFace } from '../components/AgentCursor'
+import { AgentBot } from '../components/AgentCursor'
+import { GithubIcon } from '../components/BrandIcons'
+import { Mail, MessageCircle } from 'lucide-react'
 import { AGENTS } from '../config/agents'
 import { contacts } from '../config/contacts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -67,6 +69,7 @@ function deployTimeline(terminal: HTMLElement) {
         })
       },
       i * 0.03,
+      'deploy',
     )
   })
 
@@ -245,13 +248,13 @@ export default function Closing() {
           <Sketch label="botones" step={3}>
             <div className="closing__ctas">
               <a className="closing__btn closing__btn--primary" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">
-                Escribime por WhatsApp
+                <MessageCircle size={18} aria-hidden="true" /> Escribime por WhatsApp
               </a>
               <a className="closing__btn" href={`mailto:${contacts.email}`}>
-                Mail
+                <Mail size={18} aria-hidden="true" /> Mail
               </a>
               <a className="closing__btn" href={contacts.github} target="_blank" rel="noopener noreferrer">
-                GitHub
+                <GithubIcon /> GitHub
               </a>
               {contacts.linkedin && (
                 <a className="closing__btn" href={contacts.linkedin} target="_blank" rel="noopener noreferrer">
@@ -295,7 +298,7 @@ export default function Closing() {
               className="closing__agent"
               style={{ '--agent': a.color, '--agent-ink': a.ink } as CSSProperties}
             >
-              <AgentFace face={a.face} />
+              <AgentBot face={a.face} size={22} />
               {a.name}
             </li>
           ))}

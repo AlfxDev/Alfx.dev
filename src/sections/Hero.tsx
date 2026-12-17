@@ -3,7 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Sketch } from '../components/Sketch'
-import { contacts } from '../config/contacts'
+import { Code2, MapPin } from 'lucide-react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
@@ -15,8 +15,9 @@ import '../styles/hero.css'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 /**
- * Hero en "modo boceto": al terminar la intro se dibujan los wireframes y los cursores
- * del enjambre los visitan uno por uno; con cada "click" el boceto se cambia por el contenido real.
+ * Portada en "modo boceto": al terminar la intro se dibujan los wireframes y los agentes
+ * los visitan uno por uno; con cada "click" el boceto se cambia por el contenido real.
+ * Al final arman la foto a la izquierda y la arrastran entre todos hasta el centro.
  */
 export default function Hero() {
   const reduced = useReducedMotion()
@@ -65,17 +66,25 @@ export default function Hero() {
   )
 
   return (
-    <section ref={rootRef} className="hero" aria-label="Presentación">
+    <section ref={rootRef} className="hero" aria-labelledby="hero-title">
       <header className="hero__nav">
         <Sketch label="logo" step={0}>
           <span className="hero__logo">
             alfx<span className="hero__logo-dot">.</span>
           </span>
         </Sketch>
-        <Sketch label="contacto" step={1}>
-          <a className="hero__nav-link" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">
-            Contacto
-          </a>
+        <Sketch label="menú" step={1}>
+          <nav className="hero__links" aria-label="Secciones">
+            <a className="hero__nav-link" href="#sobre-mi">
+              Sobre mí
+            </a>
+            <a className="hero__nav-link" href="#proyectos">
+              Proyectos
+            </a>
+            <a className="hero__nav-link hero__nav-link--cta" href="#contacto">
+              Contacto
+            </a>
+          </nav>
         </Sketch>
       </header>
 
@@ -83,7 +92,30 @@ export default function Hero() {
         <span aria-hidden="true">PORTFOLIO</span>
       </Sketch>
 
-      <Sketch label="imagen" step={3} className="hero__photo" image>
+      <Sketch label="nombre" step={3} className="hero__corner hero__corner--left">
+        <h1 id="hero-title" className="hero__who">
+          <span className="hero__who-name">
+            Alejandro<span className="hero__logo-dot">.</span>
+          </span>
+          <span className="hero__who-role">
+            <Code2 size={16} aria-hidden="true" /> Desarrollador Full-Stack &amp; Mobile
+          </span>
+        </h1>
+      </Sketch>
+
+      <Sketch label="ubicación" step={4} className="hero__corner hero__corner--right">
+        <div className="hero__where">
+          <span>
+            <MapPin size={16} aria-hidden="true" /> Chaco, Argentina
+          </span>
+          <span className="hero__available">
+            <span className="hero__available-dot" /> Disponible para proyectos
+          </span>
+        </div>
+      </Sketch>
+
+      {/* Última: los agentes la arman a la izquierda y la llevan al centro. */}
+      <Sketch label="foto" step={5} className="hero__photo" image carry="-0.3,0.03,-5">
         <picture>
           <source srcSet={`${import.meta.env.BASE_URL}assets/foto/alejandro.webp`} type="image/webp" />
           <img
@@ -95,39 +127,6 @@ export default function Hero() {
           />
         </picture>
       </Sketch>
-
-      <div className="hero__text">
-        <Sketch label="etiqueta" step={4}>
-          <p className="hero__eyebrow">Desarrollador Full-Stack &amp; Mobile</p>
-        </Sketch>
-        <Sketch label="título" step={5}>
-          <h1 className="hero__title">
-            Hola, soy{' '}
-            <span className="hero__name">
-              Alejandro<span className="hero__logo-dot">.</span>
-            </span>
-          </h1>
-        </Sketch>
-        <Sketch label="párrafo" step={6}>
-          <p className="hero__lead">
-            Construyo apps y sistemas web para comercios y comunidades locales. Hoy desarrollo{' '}
-            <strong>Unidas Market</strong>, un marketplace hiperlocal para Colonias Unidas, Chaco.
-          </p>
-        </Sketch>
-        <Sketch label="botones" step={7}>
-          <div className="hero__ctas">
-            <a className="hero__btn hero__btn--primary" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">
-              Escribime por WhatsApp
-            </a>
-            <a className="hero__btn" href={contacts.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          </div>
-        </Sketch>
-        <Sketch label="meta" step={8}>
-          <p className="hero__meta">Chaco, Argentina · React Native · Expo · Supabase</p>
-        </Sketch>
-      </div>
     </section>
   )
 }

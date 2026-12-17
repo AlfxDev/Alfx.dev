@@ -54,8 +54,13 @@
   color: var(--muted);
 }
 
-.projects__facts li::before {
-  content: '— ';
+.projects__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.projects__facts svg {
   color: var(--accent);
 }
 
@@ -138,6 +143,17 @@
 .projects__features li {
   padding: 18px 20px;
   background: var(--bg);
+}
+
+.projects__feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  color: var(--accent);
+  background: rgba(229, 38, 43, 0.12);
+  border-radius: 10px;
 }
 
 .projects__features h4 {

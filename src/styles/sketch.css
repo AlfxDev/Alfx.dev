@@ -51,3 +51,12 @@
   border-color: #3ad0ff;
   box-shadow: 0 0 0 1px rgba(58, 208, 255, 0.25);
 }
+
+/* Mientras los agentes lo arrastran: se "levanta" con sombra */
+.sketch {
+  transition: filter 0.3s ease;
+}
+
+.sketch.is-carried {
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+}

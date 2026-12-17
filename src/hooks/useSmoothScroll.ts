@@ -15,7 +15,7 @@ export function useSmoothScroll(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
 
-    const lenis = new Lenis({ autoRaf: false })
+    const lenis = new Lenis({ autoRaf: false, anchors: true })
     lenis.on('scroll', ScrollTrigger.update)
     scroll.attach(lenis)
 

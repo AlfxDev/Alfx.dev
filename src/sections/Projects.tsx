@@ -1,4 +1,5 @@
 import { Fragment, useRef } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -53,14 +54,17 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
           <Sketch label="datos" step={5}>
             <ul className="projects__facts">
               {p.facts.map((f) => (
-                <li key={f}>{f}</li>
+                <li key={f.text}>
+                  <f.icon size={16} aria-hidden="true" /> {f.text}
+                </li>
               ))}
             </ul>
           </Sketch>
         )}
       </div>
 
-      <Sketch label="capturas" step={6} className="projects__mock" image>
+      {/* Las capturas aparecen corridas hacia el texto y los agentes las arrastran a su columna. */}
+      <Sketch label="capturas" step={6} className="projects__mock" image carry={index % 2 ? '0.24,0.05,4' : '-0.24,0.05,-4'}>
         {p.device === 'phone' ? <PhoneShots shots={p.shots} /> : <WebShots shots={p.shots} mobile={p.mobile} url={p.url} />}
       </Sketch>
 
@@ -68,6 +72,9 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
         <ul>
           {p.features.map((f) => (
             <li key={f.title}>
+              <span className="projects__feature-icon">
+                <f.icon size={18} aria-hidden="true" />
+              </span>
               <h4>{f.title}</h4>
               <p>{f.text}</p>
             </li>
@@ -85,7 +92,7 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
         </Sketch>
         <Sketch label="enlace" step={9}>
           <a className="projects__link" href={p.url} target="_blank" rel="noopener noreferrer">
-            Ver {p.name} <span aria-hidden="true">→</span>
+            Ver {p.name} <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </Sketch>
       </div>

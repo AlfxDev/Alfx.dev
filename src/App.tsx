@@ -1,5 +1,6 @@
 import Intro from './sections/Intro'
 import Hero from './sections/Hero'
+import About from './sections/About'
 import Projects from './sections/Projects'
 import Closing from './sections/Closing'
 import { useReducedMotion } from './hooks/useReducedMotion'
@@ -14,6 +15,7 @@ export default function App() {
       <Intro />
       <main>
         <Hero />
+        <About />
         <Projects />
         <Closing />
       </main>
