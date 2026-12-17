@@ -1,4 +1,5 @@
 import Intro from './sections/Intro'
+import Hero from './sections/Hero'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 
@@ -7,8 +8,11 @@ export default function App() {
   useSmoothScroll(!reducedMotion)
 
   return (
-    <main>
+    <>
       <Intro />
-    </main>
+      <main>
+        <Hero />
+      </main>
+    </>
   )
 }

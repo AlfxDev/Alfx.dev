@@ -1,12 +1,17 @@
 .intro {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* Telón oscuro con el logo; se desvanece al terminar la intro. */
+.intro__curtain {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
   background: var(--bg);
-  isolation: isolate;
 }
 
 /* Logo: aparece cuando los agentes hacen "click" juntos. */
@@ -25,12 +30,10 @@
   color: var(--accent);
 }
 
-/* Capa del enjambre: los cursores se posicionan con x/y en px desde la esquina. */
+/* Capa del enjambre: los cursores se posicionan con x/y en px desde la esquina de la pantalla. */
 .intro__swarm {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  pointer-events: none;
 }
 
 .agent-cursor {
@@ -43,8 +46,8 @@
   visibility: hidden;
 }
 
-/* will-change solo mientras corre la intro. */
-.intro:not(.is-done) .agent-cursor {
+/* Los cursores se mueven siempre (intro, construcción y reposo): capa propia. */
+.agent-cursor {
   will-change: transform;
 }
 
@@ -71,7 +74,8 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  z-index: 3;
+  z-index: 1;
+  pointer-events: auto;
   padding: 0.45rem 0.9rem;
   font-size: 0.8125rem;
   color: var(--fg);

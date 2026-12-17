@@ -2,13 +2,17 @@ import { useSyncExternalStore } from 'react'
 
 /** Store global mínimo: indica si la intro (enjambre de cursores) terminó. */
 let introDone = false
+/** true si se terminó con "Saltar intro": lo que sigue aparece ya armado. */
+let skipped = false
 const listeners = new Set<() => void>()
 
 export const introStore = {
   get: () => introDone,
-  setDone(value: boolean) {
+  wasSkipped: () => skipped,
+  setDone(value: boolean, viaSkip = false) {
     if (value === introDone) return
     introDone = value
+    skipped = value && viaSkip
     listeners.forEach((l) => l())
   },
   subscribe(listener: () => void) {
