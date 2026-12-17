@@ -1,7 +1,33 @@
+/* Brillo de toda la escena (0 = apagada, 1 = encendida). Registrada para poder
+   interpolarla; GSAP la anima y cada capa la usa solo como opacity. */
+@property --lamp {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Coordenadas compartidas de la escena (felpa.css también las usa). */
+:root {
+  --light-x: 50%; /* eje de la luz: lámpara, cono, charco, pared y felpa */
+  --rim-y: 30svh; /* borde inferior del domo */
+  --lamp-w: clamp(130px, 12vw, 190px); /* ancho del domo */
+  --floor-h: 18svh; /* banda del piso */
+  --pool-y: 89svh; /* centro del charco de luz en el piso */
+  --pool-w: 56vw;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --rim-y: 26svh;
+    --lamp-w: clamp(110px, 32vw, 150px);
+    --pool-y: 91svh;
+    --pool-w: 112vw;
+  }
+}
+
 .intro {
+  --lamp: 0;
   position: relative;
-  display: grid;
-  place-items: center;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
@@ -9,90 +35,271 @@
   isolation: isolate;
 }
 
-/* Luz cálida que "llena" la habitación al encender. */
-.intro__room {
+/* ---------- Pared y piso (estáticos) ---------- */
+
+/* Luz cálida que la lámpara proyecta sobre la pared. */
+.scene__wall {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  opacity: 0;
   pointer-events: none;
+  opacity: var(--lamp);
   background: radial-gradient(
-    ellipse 70% 60% at 50% 45%,
-    rgba(255, 190, 110, 0.16) 0%,
-    rgba(255, 150, 60, 0.06) 40%,
+    ellipse 55% 75% at var(--light-x) var(--rim-y),
+    rgba(255, 190, 110, 0.11) 0%,
+    rgba(255, 150, 60, 0.04) 45%,
     transparent 75%
   );
 }
 
-.intro__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(42vmin, 260px);
-  aspect-ratio: 120 / 180;
-}
-
-/* Glow hecho con radial-gradient (sin filter): solo se anima opacity/transform. */
-.intro__glow {
+/* Piso: más claro que la pared y apenas más claro que el calzado de la felpa;
+   más oscuro hacia el frente para dar profundidad. */
+.scene__floor {
   position: absolute;
-  top: 34%;
-  left: 50%;
-  width: 260%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  opacity: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--floor-h);
   pointer-events: none;
-  background: radial-gradient(
-    circle,
-    rgba(255, 236, 190, 0.55) 0%,
-    rgba(255, 200, 120, 0.25) 22%,
-    rgba(255, 150, 60, 0.08) 45%,
-    transparent 70%
+  /* Arranca con el color de la pared para que el horizonte no sea una línea dura. */
+  background: linear-gradient(
+    to bottom,
+    rgb(7, 7, 10) 0,
+    rgb(17, 16, 20) 24px,
+    rgb(9, 9, 12) 100%
   );
 }
 
-.intro__bulb {
-  position: relative;
+/* Horizonte definido solo cuando la lámpara alumbra. */
+.scene__floor::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  opacity: var(--lamp);
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 220, 170, 0.07) 30%,
+    rgba(255, 220, 170, 0.07) 70%,
+    transparent
+  );
+}
+
+/* Viñeteado lateral: oscurece los bordes y concentra la mirada en la luz.
+   Solo con la lámpara encendida: sobre la pared casi negra apagada no aporta y
+   el degradé se escalona en bandas visibles. */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--lamp);
+  background: radial-gradient(ellipse at var(--light-x) 0%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* Charco de luz en el piso, bajo la lámpara. JS solo le mueve x siguiendo el péndulo,
+   por eso se centra con calc() y no con `translate` (GSAP lo absorbería en transform). */
+.scene__pool {
+  position: absolute;
+  left: calc(var(--light-x) - var(--pool-w) / 2);
+  top: calc(var(--pool-y) - var(--pool-w) * 0.085);
+  width: var(--pool-w);
+  height: calc(var(--pool-w) * 0.17);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: var(--lamp);
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(255, 214, 150, 0.45) 0%,
+    rgba(255, 190, 110, 0.22) 45%,
+    rgba(255, 160, 80, 0.07) 75%,
+    transparent 100%
+  );
+}
+
+/* ---------- Lámpara ---------- */
+
+/* Pivote del péndulo: el punto donde el cable sale del borde superior. */
+.lamp,
+.lamp__jolt {
+  transform-origin: 50% 0;
+}
+
+.lamp {
+  position: absolute;
+  top: 0;
+  left: calc(var(--light-x) - var(--lamp-w) / 2);
+  width: var(--lamp-w);
+  height: var(--rim-y);
+}
+
+.lamp__jolt {
+  position: absolute;
+  inset: 0;
+}
+
+.lamp__cable {
+  position: absolute;
+  top: -12px;
+  bottom: calc(var(--lamp-w) * 0.5);
+  left: 50%;
+  width: 1.5px;
+  translate: -50% 0;
+  background: rgba(210, 196, 172, 0.32);
+  opacity: calc(0.4 + 0.6 * var(--lamp));
+}
+
+/* Cono de luz: trapecio desde la boca del domo hasta el charco, que se desvanece abajo.
+   Capa exterior: el blur (estático) va en el contenedor y el clip-path en el hijo,
+   porque en un mismo elemento el clip-path se aplica después del filter y volvería a
+   dejar el borde duro. Capa interior: núcleo tenue. */
+.lamp__cone {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--pool-w);
+  /* Termina 15px por debajo del borde superior del charco: se funde con él. */
+  height: calc(var(--pool-y) - var(--pool-w) * 0.085 + 15px - var(--rim-y));
+  translate: -50% 0;
+  pointer-events: none;
+  opacity: var(--lamp);
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+}
+
+.lamp__cone-outer,
+.lamp__cone-shape,
+.lamp__cone-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.lamp__cone-outer {
+  filter: blur(8px);
+}
+
+.lamp__cone-shape {
+  clip-path: polygon(
+    calc(50% - var(--lamp-w) * 0.48) 0,
+    calc(50% + var(--lamp-w) * 0.48) 0,
+    100% 100%,
+    0 100%
+  );
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 214, 150, 0.11) 0%,
+    rgba(255, 190, 110, 0.045) 55%,
+    transparent 100%
+  );
+}
+
+.lamp__cone-inner {
+  clip-path: polygon(
+    calc(50% - var(--lamp-w) * 0.4) 0,
+    calc(50% + var(--lamp-w) * 0.4) 0,
+    84% 100%,
+    16% 100%
+  );
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 228, 175, 0.065) 0%,
+    rgba(255, 200, 130, 0.022) 50%,
+    transparent 92%
+  );
+}
+
+/* Resplandor alrededor de la bombilla (queda detrás del domo, que lo recorta). */
+.lamp__glow {
+  position: absolute;
+  top: calc(100% + var(--lamp-w) * 0.03);
+  left: 50%;
+  width: calc(var(--lamp-w) * 2.6);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: var(--lamp);
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 200, 0.55) 0%,
+    rgba(255, 205, 130, 0.22) 18%,
+    rgba(255, 160, 70, 0.06) 40%,
+    transparent 65%
+  );
+}
+
+/* El SVG (200x160) se alinea para que su borde del domo (y = 124) caiga en el fondo del rig. */
+.lamp__svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 200 / 160;
+  translate: 0 22.5%;
+  pointer-events: none;
+}
+
+.pendant__edge {
+  opacity: calc(0.35 + 0.65 * var(--lamp));
+}
+
+/* Lectura de metal (degradé y especular): tenue apagada, plena encendida. */
+.pendant__metal {
+  opacity: calc(0.3 + 0.7 * var(--lamp));
+}
+
+.pendant__lit {
+  opacity: var(--lamp);
+}
+
+/* Área de click: domo + bombilla (siempre mayor a 48x48). */
+.lamp__hit {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lamp-w) * -0.16);
+  width: max(48px, var(--lamp-w));
+  height: max(48px, calc(var(--lamp-w) * 0.7));
+  translate: -50% 0;
   padding: 0;
   border: 0;
+  border-radius: 12px;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-.intro__bulb:disabled {
+.lamp__hit:disabled {
   cursor: default;
 }
 
-.intro__layer {
-  position: absolute;
-  inset: 0;
-}
-
-.intro__layer--lit {
-  opacity: 0;
-}
-
 /* will-change solo mientras la intro está activa; se libera al terminar. */
-.intro:not(.is-on) .intro__layer--lit,
-.intro:not(.is-on) .intro__glow {
+.intro:not(.is-on) .lamp,
+.intro:not(.is-on) .lamp__jolt {
+  will-change: transform;
+}
+
+.intro:not(.is-on) .scene__wall,
+.intro:not(.is-on) .scene__pool,
+.intro:not(.is-on) .lamp__cone,
+.intro:not(.is-on) .lamp__glow {
   will-change: opacity;
 }
 
+/* ---------- Texto y controles ---------- */
+
 .intro__hint {
   position: absolute;
-  bottom: max(18vh, 96px);
-  left: 0;
-  right: 0;
+  top: calc(var(--rim-y) + 14svh);
+  left: var(--light-x);
+  translate: -50% 0;
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
+  white-space: nowrap;
   font-size: 0.875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -125,9 +332,21 @@
   gap: 0.5rem;
 }
 
+/* En celular el cable baja por el centro: los controles pasan abajo para no cruzarlo. */
+@media (max-width: 640px) {
+  .intro__controls {
+    top: auto;
+    right: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
 .intro__btn {
   padding: 0.45rem 0.9rem;
   font-size: 0.8125rem;
+  white-space: nowrap;
   color: var(--fg);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.14);
