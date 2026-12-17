@@ -1,19 +1,69 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
-import { Music } from 'lucide-react'
+import { Music, Volume2, VolumeX } from 'lucide-react'
 import { sound } from '../lib/sound'
 import '../styles/sound.css'
 
+/** Cuánto queda desplegado sin que nadie lo toque. */
+const AUTO_CLOSE_MS = 3500
+/** Al empezar la intro se muestra un rato más largo, para que el visitante sepa que existe. */
+const ANNOUNCE_MS = 5000
+
 /**
- * Botón fijo para prender o apagar el sonido (apagado por defecto).
- * Con el sonido prendido, unas barritas de ecualizador se mueven y aparece
- * al lado un control para nivelar el volumen de la música.
+ * Control de sonido: en reposo es solo el ícono del ecualizador (las barritas se mueven
+ * con el sonido prendido). Al tocarlo se despliega hacia la izquierda con el botón para
+ * prender o apagar y el volumen de la música; se pliega solo al rato sin uso (no mientras
+ * el mouse está encima), al tocar afuera o al volver a tocar el ícono.
+ * Al empezar la intro se despliega solo un rato, como aviso de que existe.
  * También despierta el audio en el primer gesto si la preferencia guardada era "prendido",
  * y suma un tic sutil al pasar por botones y enlaces.
  */
 export function SoundToggle() {
   const on = useSyncExternalStore(sound.subscribe, () => sound.enabled)
   const music = useSyncExternalStore(sound.subscribe, () => sound.musicVolume)
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const announced = useRef(false)
+  const panelId = useId()
+
+  /** (Re)programa el cierre automático. */
+  const scheduleClose = useCallback((ms = AUTO_CLOSE_MS) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setOpen(false), ms)
+  }, [])
+
+  const openFor = useCallback(
+    (ms = AUTO_CLOSE_MS) => {
+      setOpen(true)
+      scheduleClose(ms)
+    },
+    [scheduleClose],
+  )
+
+  // Aviso: la primera vez que se elige con o sin sonido (pantalla de entrada), se despliega un rato.
+  useEffect(() => {
+    const unsubscribe = sound.subscribe(() => {
+      if (announced.current) return
+      announced.current = true
+      openFor(ANNOUNCE_MS)
+    })
+    return () => {
+      unsubscribe()
+    }
+  }, [openFor])
+
+  // Tocar afuera lo pliega.
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   useEffect(() => {
     const wake = () => sound.wake()
@@ -34,37 +84,67 @@ export function SoundToggle() {
     }
   }, [])
 
+  const fill = `${Math.round(music * 100)}%`
+
   return (
-    <div className="sound-ctrl">
-      {on && (
-        <label className="sound-ctrl__music">
-          <Music size={14} aria-hidden="true" />
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={Math.round(music * 100)}
-            onChange={(e) => sound.setMusicVolume(Number(e.target.value) / 100)}
-            aria-label="Volumen de la música"
-            style={{ '--fill': `${Math.round(music * 100)}%` } as CSSProperties}
-          />
-        </label>
-      )}
-      <button
-      type="button"
-      className={on ? 'sound-toggle is-on' : 'sound-toggle'}
-      aria-pressed={on}
-      aria-label={on ? 'Apagar sonido' : 'Prender sonido'}
-      onClick={() => sound.set(!on)}
+    <div
+      ref={rootRef}
+      className={`sound-ctrl${open ? ' is-open' : ''}${on ? ' is-on' : ''}`}
+      // Abierto: no se cierra mientras el mouse está encima o hay foco adentro (teclado).
+      onPointerEnter={(e) => e.pointerType === 'mouse' && open && window.clearTimeout(timer.current)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && open && scheduleClose(1200)}
+      onFocus={() => open && window.clearTimeout(timer.current)}
+      onBlur={(e) => {
+        if (open && !rootRef.current?.contains(e.relatedTarget as Node)) scheduleClose(1200)
+      }}
     >
-      <span className="sound-toggle__bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span className="sound-toggle__text">{on ? 'Sonido on' : 'Sonido off'}</span>
+      <div className="sound-ctrl__panel" id={panelId} inert={!open}>
+        <button
+          type="button"
+          className="sound-ctrl__power"
+          aria-pressed={on}
+          onClick={() => {
+            sound.set(!on)
+            scheduleClose()
+          }}
+        >
+          {on ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+          {on ? 'Sonido on' : 'Sonido off'}
+        </button>
+        {on && (
+          <label className="sound-ctrl__music">
+            <Music size={14} aria-hidden="true" />
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(music * 100)}
+              onChange={(e) => {
+                sound.setMusicVolume(Number(e.target.value) / 100)
+                scheduleClose()
+              }}
+              aria-label="Volumen de la música"
+              style={{ '--fill': fill } as CSSProperties}
+            />
+          </label>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="sound-ctrl__icon"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={on ? 'Sonido prendido: abrir controles' : 'Sonido apagado: abrir controles'}
+        onClick={() => (open ? setOpen(false) : openFor())}
+      >
+        <span className="sound-ctrl__bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
       </button>
     </div>
   )

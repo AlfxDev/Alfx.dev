@@ -1,4 +1,8 @@
-/* Controles de sonido: fijos abajo a la derecha, por encima de la intro */
+/*
+ * Control de sonido: una sola pastilla fija abajo a la derecha, por encima de la intro.
+ * En reposo es solo el ícono del ecualizador; al abrirse, el panel se estira hacia la
+ * izquierda desde el ícono y al cerrarse vuelve a plegarse en él.
+ */
 .sound-ctrl {
   position: fixed;
   right: clamp(12px, 2.5vw, 28px);
@@ -6,35 +10,77 @@
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-/* Volumen de la música (solo con el sonido prendido) */
-.sound-ctrl__music {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px 0 12px;
-  color: var(--muted);
-  background: rgba(13, 13, 18, 0.78);
+  padding: 3px;
+  background: rgba(13, 13, 18, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  animation: music-in 0.3s ease-out both;
+  transition: border-color 0.2s;
 }
 
-@keyframes music-in {
-  from {
-    opacity: 0;
-    transform: translateX(8px);
-  }
+.sound-ctrl.is-open,
+.sound-ctrl:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Panel plegable: ancho 0 cerrado, se despliega hacia la izquierda */
+.sound-ctrl__panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.45s ease;
+}
+
+.sound-ctrl.is-open .sound-ctrl__panel {
+  max-width: 320px;
+  padding-right: 6px;
+  opacity: 1;
+}
+
+/* Prender / apagar */
+.sound-ctrl__power {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.sound-ctrl__power:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sound-ctrl.is-on .sound-ctrl__power {
+  color: var(--fg);
+}
+
+/* Volumen de la música */
+.sound-ctrl__music {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+  color: var(--muted);
 }
 
 .sound-ctrl__music input {
   width: 92px;
-  height: 20px;
+  height: 24px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -73,50 +119,44 @@
   background: var(--fg);
 }
 
-.sound-ctrl__music input:focus-visible {
+.sound-ctrl__music input:focus-visible,
+.sound-ctrl__icon:focus-visible,
+.sound-ctrl__power:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: 4px;
+  outline-offset: 2px;
 }
 
-/* Botón de sonido */
-.sound-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 40px;
-  padding: 0 14px 0 12px;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
+/* Ícono: el ecualizador, siempre visible */
+.sound-ctrl__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   color: var(--muted);
-  background: rgba(13, 13, 18, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-.sound-toggle:hover {
+.sound-ctrl__icon:hover,
+.sound-ctrl.is-open .sound-ctrl__icon {
   color: var(--fg);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.sound-toggle.is-on {
-  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* Ecualizador: quieto y bajito apagado; bailando prendido */
-.sound-toggle__bars {
+.sound-ctrl__bars {
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
   height: 14px;
 }
 
-.sound-toggle__bars i {
+.sound-ctrl__bars i {
   width: 3px;
   height: 4px;
   border-radius: 1px;
@@ -124,21 +164,21 @@
   transform-origin: bottom;
 }
 
-.sound-toggle.is-on .sound-toggle__bars i {
+.sound-ctrl.is-on .sound-ctrl__bars i {
   height: 14px;
   background: var(--accent);
   animation: sound-bar 0.9s ease-in-out infinite alternate;
 }
 
-.sound-toggle.is-on .sound-toggle__bars i:nth-child(2) {
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(2) {
   animation-delay: -0.3s;
 }
 
-.sound-toggle.is-on .sound-toggle__bars i:nth-child(3) {
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(3) {
   animation-delay: -0.6s;
 }
 
-.sound-toggle.is-on .sound-toggle__bars i:nth-child(4) {
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(4) {
   animation-delay: -0.15s;
 }
 
@@ -152,31 +192,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sound-ctrl__music {
-    animation: none;
+  .sound-ctrl__panel {
+    transition: none;
   }
 
-  .sound-toggle.is-on .sound-toggle__bars i {
+  .sound-ctrl.is-on .sound-ctrl__bars i {
     animation: none;
     transform: scaleY(0.7);
   }
 }
 
-/* En celular, solo el ecualizador y una barra de volumen más corta */
+/* En celular, barra de volumen más corta */
 @media (max-width: 640px) {
   .sound-ctrl__music input {
-    width: 72px;
-  }
-
-  .sound-toggle {
-    padding: 0 12px;
-  }
-
-  .sound-toggle__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    width: 76px;
   }
 }
