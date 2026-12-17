@@ -39,7 +39,8 @@ function ensureContext() {
     const data = noiseBuffer.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  if (ctx.state === 'suspended') void ctx.resume().then(startMusic)
+  else startMusic()
 }
 
 function canPlay() {
@@ -110,6 +111,184 @@ function noise({ dur = 0.1, vol = 0.05, filter = 'bandpass', freq = 1200, to, q 
   src.stop(t + dur + 0.02)
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Música de fondo generativa: crece en capas a medida que se arma la página */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Etapas: 0 entrada (solo un colchón grave), 1 portada (acordes), 2 sobre mí (arpegio),
+ * 3 proyectos (pulso grave), 4 deploy (brillo arriba y filtro abierto). Nunca baja.
+ */
+let stage = -1
+let musicBus: GainNode | null = null
+let duckBus: GainNode | null = null
+let padFilter: BiquadFilterNode | null = null
+let echoIn: GainNode | null = null
+let schedulerId: number | null = null
+let nextStepTime = 0
+let step = 0
+
+const BPM = 84
+const STEP = 60 / BPM / 4 // semicorchea
+const STEPS_PER_CHORD = 32 // dos compases por acorde
+const MUSIC_LEVEL = 0.32
+
+/** La menor, colores suaves: Am9 → Fmaj7 → Cmaj7 → Em7. Frecuencias del acorde y raíz grave. */
+const CHORDS = [
+  { root: 55, tones: [220, 261.63, 329.63, 392, 493.88] },
+  { root: 43.65, tones: [174.61, 220, 261.63, 329.63] },
+  { root: 65.41, tones: [196, 261.63, 329.63, 493.88] },
+  { root: 41.2, tones: [164.81, 196, 246.94, 293.66] },
+]
+
+function buildMusicGraph() {
+  if (!ctx || !master || musicBus) return
+  musicBus = ctx.createGain()
+  musicBus.gain.value = 0.0001
+  duckBus = ctx.createGain()
+  musicBus.connect(duckBus).connect(master)
+
+  padFilter = ctx.createBiquadFilter()
+  padFilter.type = 'lowpass'
+  padFilter.frequency.value = 500
+  padFilter.Q.value = 0.7
+  padFilter.connect(musicBus)
+
+  // Eco para el arpegio: le da aire sin sumar notas.
+  echoIn = ctx.createGain()
+  const delay = ctx.createDelay(1)
+  delay.delayTime.value = STEP * 3
+  const feedback = ctx.createGain()
+  feedback.gain.value = 0.38
+  const wet = ctx.createGain()
+  wet.gain.value = 0.45
+  echoIn.connect(musicBus)
+  echoIn.connect(delay)
+  delay.connect(feedback).connect(delay)
+  delay.connect(wet).connect(musicBus)
+}
+
+/** Una voz con envolvente lenta, para el colchón y los acordes. */
+function voice(dest: AudioNode, freq: number, t: number, dur: number, vol: number, type: OscillatorType, attack: number, detune = 0) {
+  if (!ctx) return
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  osc.type = type
+  osc.frequency.value = freq
+  osc.detune.value = detune
+  gain.gain.setValueAtTime(0.0001, t)
+  gain.gain.exponentialRampToValueAtTime(vol, t + attack)
+  gain.gain.setValueAtTime(vol, t + Math.max(attack, dur - attack))
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + attack)
+  osc.connect(gain).connect(dest)
+  osc.start(t)
+  osc.stop(t + dur + attack + 0.05)
+}
+
+/** Programa lo que suena en un paso (semicorchea) del compás. */
+function scheduleStep(i: number, t: number) {
+  if (!ctx || !padFilter || !echoIn || !musicBus) return
+  const chord = CHORDS[Math.floor(i / STEPS_PER_CHORD) % CHORDS.length]
+  const chordDur = STEP * STEPS_PER_CHORD
+  const inChord = i % STEPS_PER_CHORD
+
+  // Etapa 0+: colchón grave en la raíz, dos osciladores apenas desafinados.
+  if (inChord === 0) {
+    voice(padFilter, chord.root * 2, t, chordDur, 0.07, 'sine', 1.6)
+    voice(padFilter, chord.root * 2, t, chordDur, 0.03, 'triangle', 1.6, 7)
+  }
+
+  // Etapa 1+: el acorde entero, entrando lento.
+  if (stage >= 1 && inChord === 0) {
+    chord.tones.forEach((f, k) => voice(padFilter!, f, t + k * 0.05, chordDur, 0.022, 'triangle', 2.2, k % 2 ? 6 : -6))
+  }
+
+  // Etapa 2+: arpegio suelto en corcheas, con eco.
+  if (stage >= 2 && i % 2 === 0 && Math.random() < 0.55) {
+    const f = chord.tones[Math.floor(Math.random() * chord.tones.length)] * 2
+    voice(echoIn, f, t, 0.12, 0.035, 'triangle', 0.005)
+  }
+
+  // Etapa 3+: pulso grave y redondo en el 1 y el 3 de cada compás.
+  if (stage >= 3 && i % 8 === 0) {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.frequency.setValueAtTime(chord.root * 2, t)
+    osc.frequency.exponentialRampToValueAtTime(chord.root, t + 0.25)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45)
+    osc.connect(gain).connect(musicBus)
+    osc.start(t)
+    osc.stop(t + 0.5)
+  }
+
+  // Etapa 4: brillo arriba, notas largas y agudas.
+  if (stage >= 4 && i % 8 === 4 && Math.random() < 0.7) {
+    const f = chord.tones[Math.floor(Math.random() * chord.tones.length)] * 4
+    voice(echoIn, f, t, 0.8, 0.012, 'sine', 0.3)
+  }
+}
+
+/** Planificador con anticipación: programa en el reloj de audio lo que viene en los próximos 150 ms. */
+function tick() {
+  if (!ctx) return
+  while (nextStepTime < ctx.currentTime + 0.15) {
+    scheduleStep(step, nextStepTime)
+    nextStepTime += STEP
+    step++
+  }
+}
+
+/** El filtro se abre con cada etapa: la música se vuelve más brillante a medida que avanzás. */
+function applyStage() {
+  if (!ctx || !padFilter) return
+  const cutoff = [450, 900, 1400, 2000, 3200][Math.max(0, stage)] ?? 3200
+  padFilter.frequency.setTargetAtTime(cutoff, ctx.currentTime, 1.5)
+}
+
+function startMusic() {
+  if (!ctx || ctx.state !== 'running' || !enabled || stage < 0 || schedulerId !== null) return
+  buildMusicGraph()
+  if (!musicBus) return
+  applyStage()
+  musicBus.gain.cancelScheduledValues(ctx.currentTime)
+  musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 1.2)
+  nextStepTime = ctx.currentTime + 0.1
+  schedulerId = window.setInterval(tick, 50)
+  tick()
+}
+
+function stopMusic() {
+  if (schedulerId !== null) {
+    clearInterval(schedulerId)
+    schedulerId = null
+  }
+  if (ctx && musicBus) {
+    musicBus.gain.cancelScheduledValues(ctx.currentTime)
+    musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3)
+  }
+}
+
+/** Baja la música un momento para que los efectos se escuchen claros. */
+function duck() {
+  if (!ctx || !duckBus || schedulerId === null || !throttle('duck', 150)) return
+  const t = ctx.currentTime
+  duckBus.gain.cancelScheduledValues(t)
+  duckBus.gain.setTargetAtTime(0.55, t, 0.03)
+  duckBus.gain.setTargetAtTime(1, t + 0.25, 0.25)
+}
+
+// Pestaña oculta: silencio total (y no gasta batería); al volver, sigue.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return
+    if (document.hidden) void ctx.suspend()
+    else if (enabled) void ctx.resume().then(startMusic)
+  })
+}
+
 /** Escala pentatónica para que las notas seguidas siempre suenen bien juntas. */
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31]
 const note = (base: number, step: number) => base * 2 ** (PENTATONIC[step % PENTATONIC.length] / 12)
@@ -132,6 +311,7 @@ export const sound = {
     } catch {
       /* modo privado: no se recuerda, pero funciona igual */
     }
+    if (!on) stopMusic()
     if (on) {
       ensureContext()
       // Dos notas hacia arriba para confirmar.
@@ -149,6 +329,14 @@ export const sound = {
     if (enabled) ensureContext()
   },
 
+  /** La página llegó a una nueva etapa: la música suma capas (nunca baja). */
+  stage(n: number) {
+    if (n <= stage) return
+    stage = n
+    applyStage()
+    startMusic()
+  },
+
   /** Corta los sonidos por un momento. */
   hush(ms: number) {
     hushUntil = performance.now() + ms
@@ -163,6 +351,7 @@ export const sound = {
   /** Click de un agente (o de varios a la vez). */
   click() {
     if (!canPlay() || !throttle('click', 45)) return
+    duck()
     tone({ freq: 1900, to: 1200, type: 'triangle', dur: 0.05, vol: 0.1 })
     noise({ dur: 0.025, vol: 0.04, filter: 'highpass', freq: 4000, attack: 0.002 })
   },
@@ -170,6 +359,7 @@ export const sound = {
   /** Algo se armó: "pop" que sube. */
   pop() {
     if (!canPlay() || !throttle('pop', 70)) return
+    duck()
     tone({ freq: 380, to: 760, dur: 0.1, vol: 0.12 })
   },
 
@@ -182,6 +372,7 @@ export const sound = {
   /** Los agentes agarran algo para arrastrarlo. */
   grab() {
     if (!canPlay() || !throttle('grab', 120)) return
+    duck()
     tone({ freq: 240, to: 170, type: 'triangle', dur: 0.09, vol: 0.14 })
     noise({ dur: 0.05, vol: 0.04, filter: 'lowpass', freq: 900, attack: 0.003 })
   },
@@ -189,6 +380,7 @@ export const sound = {
   /** Lo sueltan en su lugar: golpe grave. */
   drop() {
     if (!canPlay() || !throttle('drop', 120)) return
+    duck()
     tone({ freq: 150, to: 62, dur: 0.22, vol: 0.28 })
     tone({ freq: 1400, to: 900, type: 'triangle', dur: 0.04, vol: 0.06 })
   },
@@ -208,6 +400,7 @@ export const sound = {
   /** "En producción": arpegio que sube y un brillo arriba. */
   success() {
     if (!canPlay()) return
+    duck()
     ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
       tone({ freq: f, type: 'triangle', dur: 0.45, vol: 0.1, delay: i * 0.075 }),
     )
@@ -217,6 +410,7 @@ export const sound = {
   /** Aparece el logo de la intro: acorde que se abre. */
   logo() {
     if (!canPlay()) return
+    duck()
     ;[261.63, 392, 523.25, 783.99].forEach((f, i) =>
       tone({ freq: f, dur: 1.1, vol: 0.06, attack: 0.04 + i * 0.02 }),
     )

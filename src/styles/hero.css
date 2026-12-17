@@ -76,7 +76,7 @@
   bottom: 0;
   left: 50%;
   translate: -50% 0;
-  height: min(82svh, 900px);
+  height: min(97svh, 1080px); /* protagonista: la cabeza "muerde" la palabra de atrás */
   aspect-ratio: 1086 / 1448;
 }
 
@@ -169,8 +169,8 @@
 
   .hero__photo {
     bottom: auto;
-    top: 10svh;
-    height: 60svh;
+    top: 9svh;
+    height: 67svh;
   }
 
   .hero__corner--left {

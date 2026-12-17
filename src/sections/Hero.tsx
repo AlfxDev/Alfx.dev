@@ -8,6 +8,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
 import { scroll } from '../lib/scroll'
+import { sound } from '../lib/sound'
 import { getSketches, revealSketches, sketchSection } from '../lib/build'
 import '../styles/sketch.css'
 import '../styles/hero.css'
@@ -34,6 +35,7 @@ export default function Hero() {
       if (reduced) {
         revealSketches(blocks, true)
         scroll.unlock()
+        sound.stage(1)
         return
       }
 
@@ -44,9 +46,13 @@ export default function Hero() {
         revealSketches(blocks)
         scroll.unlock()
         swarm.wander()
+        sound.stage(1)
       } else {
         // Primera vez: construcción; el scroll se libera al terminar.
-        section.run(() => scroll.unlock())
+        section.run(() => {
+          scroll.unlock()
+          sound.stage(1) // portada armada: entran los acordes
+        })
       }
 
       // Al volver a subir al hero, los agentes lo marcan de nuevo.

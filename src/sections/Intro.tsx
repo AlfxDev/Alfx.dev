@@ -163,6 +163,7 @@ export default function Intro() {
   /** Pantalla de entrada: el click habilita (o no) el sonido y arranca la intro. */
   const enter = (withSound: boolean) => {
     sound.set(withSound)
+    sound.stage(0) // arranca la música (si hay sonido): solo el colchón grave
     setStarted(true)
   }
 

@@ -9,6 +9,7 @@ import { WebShots } from '../components/WebShots'
 import { PROJECTS, type Project } from '../config/projects'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { collectSketches, revealSketches, sketchSection } from '../lib/build'
+import { sound } from '../lib/sound'
 import '../styles/sketch.css'
 import '../styles/projects.css'
 
@@ -112,6 +113,9 @@ export default function Projects() {
     () => {
       const root = rootRef.current
       if (!root) return
+
+      // Al llegar, la música suma el pulso grave.
+      ScrollTrigger.create({ trigger: root, start: 'top 75%', once: true, onEnter: () => sound.stage(3) })
 
       const sections: ReturnType<typeof sketchSection>[] = []
       root.querySelectorAll<HTMLElement>('.project').forEach((article) => {

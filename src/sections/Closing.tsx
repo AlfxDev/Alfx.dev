@@ -60,6 +60,7 @@ function deployTimeline(terminal: HTMLElement) {
   const lines = gsap.utils.toArray<HTMLElement>('.closing__line', terminal)
   const done = terminal.querySelector('.closing__done')
   const tl = gsap.timeline()
+  sound.stage(4) // el deploy: la música llega a su punto más alto
 
   // Rodean la terminal: cada uno a un punto de una elipse alrededor.
   cursors.forEach((c, i) => {

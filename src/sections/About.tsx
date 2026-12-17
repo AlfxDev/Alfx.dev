@@ -9,6 +9,7 @@ import { GithubIcon } from '../components/BrandIcons'
 import { contacts } from '../config/contacts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { collectSketches, revealSketches, sketchSection } from '../lib/build'
+import { sound } from '../lib/sound'
 import '../styles/sketch.css'
 import '../styles/about.css'
 
@@ -36,6 +37,9 @@ export default function About() {
       if (!root) return
       const groups = [[root.querySelector('.about__intro')], [root.querySelector('.about__skills')]]
       const sections: ReturnType<typeof sketchSection>[] = []
+
+      // Al llegar, la música suma el arpegio.
+      ScrollTrigger.create({ trigger: root, start: 'top 75%', once: true, onEnter: () => sound.stage(2) })
 
       groups.forEach((group) => {
         const blocks = collectSketches(group)
