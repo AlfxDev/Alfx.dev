@@ -1,0 +1,158 @@
+.about {
+  --gutter: clamp(16px, 4vw, 56px);
+  position: relative;
+  padding: clamp(100px, 16vh, 180px) var(--gutter);
+  overflow-x: clip; /* las tarjetas llegan desde afuera */
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 110px);
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.about__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.about__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.about__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.about__dot {
+  color: var(--accent);
+}
+
+.about__lead {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  color: #c9c4cc;
+}
+
+.about__lead strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.about__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.about__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.about__btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.about__btn--primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.about__btn--primary:hover {
+  background: #c81e23;
+  border-color: #c81e23;
+}
+
+.about__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Tarjetas de lo que hago */
+.about__skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__card {
+  height: 100%;
+}
+
+.about__card .sketch__content {
+  height: 100%;
+  padding: 22px;
+  background: #0e0e12;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+}
+
+.about__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  color: var(--accent);
+  background: rgba(229, 38, 43, 0.12);
+  border-radius: 12px;
+}
+
+.about__card h3 {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.about__card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .about__skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

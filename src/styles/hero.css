@@ -1,0 +1,202 @@
+.hero {
+  --gutter: clamp(16px, 4vw, 56px);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Navegación */
+.hero__nav {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--gutter);
+}
+
+.hero__logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.hero__logo-dot {
+  color: var(--accent);
+}
+
+.hero__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
+.hero__nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* cómodo para el dedo */
+  padding: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.hero__nav-link:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+
+.hero__nav-link--cta {
+  color: var(--fg);
+}
+
+/* Palabra gigante detrás de la foto */
+.hero__word {
+  position: absolute;
+  z-index: 0;
+  top: clamp(72px, 15svh, 150px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: clamp(4rem, 16.5vw, 18rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  color: var(--accent);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Foto recortada, al centro, apoyada en el borde inferior y fundida con el fondo */
+.hero__photo {
+  /* Centrada calculando `left` (mitad de pantalla menos mitad de foto), sin translate:
+     así el arrastre de los agentes (que usa transform) no puede descentrarla,
+     y queda centrada aunque sea más ancha que la pantalla. */
+  --photo-h: min(97svh, 1080px); /* protagonista: la cabeza "muerde" la palabra de atrás */
+  --photo-w: calc(var(--photo-h) * 1086 / 1448);
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: calc(50% - var(--photo-w) / 2);
+  height: var(--photo-h);
+  width: var(--photo-w);
+}
+
+.hero__photo .sketch__content,
+.hero__photo picture,
+.hero__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__photo img {
+  object-fit: contain;
+  object-position: bottom;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+}
+
+/* Esquinas de abajo: quién soy y dónde estoy */
+.hero__corner {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(84px, 11svh, 112px); /* deja libre el botón de sonido de abajo */
+}
+
+.hero__corner--left {
+  left: var(--gutter);
+}
+
+.hero__corner--right {
+  right: var(--gutter);
+}
+
+.hero__who {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.hero__who-name {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.hero__who-role,
+.hero__where span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9375rem;
+  color: #c9c4cc;
+}
+
+.hero__where {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.hero__available {
+  padding: 5px 12px;
+  font-size: 0.8125rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.hero__available-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.18);
+}
+
+/* Celular y tablet vertical: foto arriba al centro, textos abajo uno sobre otro */
+@media (max-width: 899px) {
+  .hero__nav-link:not(.hero__nav-link--cta) {
+    display: none;
+  }
+
+  .hero__word {
+    top: 14svh;
+    font-size: 17vw;
+  }
+
+  .hero__photo {
+    bottom: auto;
+    top: 9svh;
+    --photo-h: 67svh;
+  }
+
+  .hero__corner--left {
+    right: var(--gutter);
+    bottom: calc(clamp(72px, 10svh, 96px) + 56px);
+  }
+
+  .hero__corner--right {
+    left: var(--gutter);
+    bottom: clamp(72px, 10svh, 96px);
+  }
+
+  .hero__where {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero__who-name {
+    font-size: clamp(2.25rem, 11vw, 3rem);
+  }
+}

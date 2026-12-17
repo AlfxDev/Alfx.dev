@@ -1,0 +1,462 @@
+.projects {
+  --gutter: clamp(16px, 4vw, 56px);
+  position: relative;
+  padding: clamp(80px, 14vh, 160px) var(--gutter);
+  overflow-x: clip; /* las capturas inclinadas no generan scroll horizontal */
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head mock'
+    'features mock'
+    'foot mock';
+  column-gap: clamp(40px, 7vw, 120px);
+  row-gap: 48px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.project + .project {
+  margin-top: clamp(120px, 18vh, 200px);
+  padding-top: clamp(80px, 12vh, 140px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Proyectos pares: capturas a la izquierda */
+.project--flip {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'mock head'
+    'mock features'
+    'mock foot';
+}
+
+.projects__section {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.projects__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.projects__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.projects__facts svg {
+  color: var(--accent);
+}
+
+.projects__head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.projects__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.projects__title {
+  margin: 0;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.projects__dot {
+  color: var(--accent);
+}
+
+.projects__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.projects__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.18);
+}
+
+.projects__lead {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 1.125rem;
+  color: #c9c4cc;
+}
+
+.projects__lead strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* Características */
+.projects__features {
+  grid-area: features;
+}
+
+.projects__features ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.projects__features li {
+  padding: 18px 20px;
+  background: var(--bg);
+}
+
+.projects__feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  color: var(--accent);
+  background: rgba(229, 38, 43, 0.12);
+  border-radius: 10px;
+}
+
+.projects__features h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.projects__features p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* Pie: stack + enlace */
+.projects__foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.projects__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects__stack li {
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+  color: #c9c4cc;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+}
+
+.projects__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+
+/* Maqueta */
+.projects__mock {
+  grid-area: mock;
+  align-self: center;
+  justify-self: center;
+}
+
+/* ---- Capturas en marcos de celular ---- */
+.shots {
+  --w: min(270px, 62vw);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) * 1.9);
+  max-width: 100%;
+  padding-block: 12px;
+}
+
+.shots__item {
+  grid-area: 1 / 1;
+  margin: 0;
+  width: var(--w);
+}
+
+.shots__item--0 {
+  z-index: 2;
+}
+
+/* Las secundarias asoman detrás, inclinadas */
+.shots__item--1,
+.shots__item--2 {
+  z-index: 1;
+  width: calc(var(--w) * 0.86);
+  filter: brightness(0.62);
+}
+
+.shots__item--1 {
+  translate: -46% 4%;
+  rotate: -7deg;
+}
+
+.shots__item--2 {
+  translate: 46% 4%;
+  rotate: 7deg;
+}
+
+.shots__phone {
+  padding: 8px;
+  background: #1a1a1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 36px;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.shots__item--0 .shots__phone {
+  box-shadow: 0 40px 90px -30px rgba(229, 38, 43, 0.4);
+}
+
+.shots__phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+}
+
+.shots__item figcaption {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Solo la principal lleva leyenda visible; las de atrás tapadas no. */
+.shots__item--1 figcaption,
+.shots__item--2 figcaption {
+  visibility: hidden;
+}
+
+/* ---- Capturas de una web: ventanas apiladas + celular encima ---- */
+.web-shots {
+  --w: min(600px, 86vw);
+  position: relative;
+  width: var(--w);
+  max-width: 100%;
+  padding: 0 0 8px;
+}
+
+.web-shots--empty {
+  aspect-ratio: 16 / 9;
+}
+
+/* Las tres ventanas comparten celda; las de atrás asoman arriba */
+.web-shots__stack {
+  display: grid;
+  padding-top: 15%;
+}
+
+.web-shots__desk {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.web-shots__desk--0 {
+  z-index: 2;
+}
+
+.web-shots__desk--1,
+.web-shots__desk--2 {
+  z-index: 1;
+  filter: brightness(0.5);
+}
+
+.web-shots__desk--1 {
+  translate: -7% -24%;
+  scale: 0.84;
+  rotate: -2deg;
+}
+
+.web-shots__desk--2 {
+  translate: 7% -14%;
+  scale: 0.9;
+  rotate: 1.5deg;
+}
+
+.web-shots__desk--1 figcaption,
+.web-shots__desk--2 figcaption {
+  visibility: hidden;
+}
+
+.web-shots__window {
+  overflow: hidden;
+  background: #1a1a1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+}
+
+.web-shots__desk--0 .web-shots__window {
+  box-shadow: 0 40px 90px -30px rgba(229, 38, 43, 0.35);
+}
+
+.web-shots__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.web-shots__bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.web-shots__bar span {
+  flex: 1;
+  margin-left: 10px;
+  padding: 3px 10px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+}
+
+.web-shots__window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.web-shots__desk figcaption {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.web-shots__mobile {
+  position: absolute;
+  z-index: 4;
+  right: -3%;
+  bottom: 0;
+  width: 22%;
+  margin: 0;
+}
+
+/* El segundo celular asoma detrás del primero */
+.web-shots__mobile--1 {
+  z-index: 3;
+  right: 15%;
+  bottom: 4%;
+  width: 20%;
+  rotate: -6deg;
+  filter: brightness(0.6);
+}
+
+.web-shots__mobile .shots__phone {
+  padding: 4px;
+  border-radius: 20px;
+}
+
+.web-shots__mobile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+/* Tablet y celular: una columna, la maqueta después del encabezado */
+@media (max-width: 899px) {
+  /* Las tres capturas de celular entran en el ancho de la pantalla */
+  .projects__mock {
+    justify-self: stretch;
+    max-width: 100%;
+  }
+
+  .shots {
+    --w: min(250px, 48vw);
+    width: 100%;
+  }
+
+  .shots__item--1 {
+    translate: -40% 4%;
+  }
+
+  .shots__item--2 {
+    translate: 40% 4%;
+  }
+
+  .web-shots {
+    --w: 100%;
+    margin-inline: auto;
+  }
+
+  .project,
+  .project--flip {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'mock'
+      'features'
+      'foot';
+    row-gap: 40px;
+  }
+}
+
+.projects__status-dot--off {
+  background: #f5b74a;
+  box-shadow: 0 0 0 3px rgba(245, 183, 74, 0.18);
+}

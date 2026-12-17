@@ -1,0 +1,210 @@
+/*
+ * Control de sonido: una sola pastilla fija abajo a la derecha, por encima de la intro.
+ * En reposo es solo el ícono del ecualizador; al abrirse, el panel se estira hacia la
+ * izquierda desde el ícono y al cerrarse vuelve a plegarse en él.
+ */
+.sound-ctrl {
+  position: fixed;
+  right: clamp(12px, 2.5vw, 28px);
+  bottom: clamp(12px, 2.5vw, 28px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  background: rgba(13, 13, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s;
+}
+
+.sound-ctrl.is-open,
+.sound-ctrl:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Panel plegable: ancho 0 cerrado, se despliega hacia la izquierda */
+.sound-ctrl__panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.45s ease;
+}
+
+.sound-ctrl.is-open .sound-ctrl__panel {
+  max-width: 320px;
+  padding-right: 6px;
+  opacity: 1;
+}
+
+/* Prender / apagar */
+.sound-ctrl__power {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.sound-ctrl__power:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sound-ctrl.is-on .sound-ctrl__power {
+  color: var(--fg);
+}
+
+/* Volumen de la música */
+.sound-ctrl__music {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+  color: var(--muted);
+}
+
+.sound-ctrl__music input {
+  width: 92px;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sound-ctrl__music input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), rgba(255, 255, 255, 0.18) var(--fill));
+}
+
+.sound-ctrl__music input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), rgba(255, 255, 255, 0.18) var(--fill));
+}
+
+.sound-ctrl__music input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sound-ctrl__music input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.sound-ctrl__music input:focus-visible,
+.sound-ctrl__icon:focus-visible,
+.sound-ctrl__power:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Ícono: el ecualizador, siempre visible */
+.sound-ctrl__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.sound-ctrl__icon:hover,
+.sound-ctrl.is-open .sound-ctrl__icon {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Ecualizador: quieto y bajito apagado; bailando prendido */
+.sound-ctrl__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.sound-ctrl__bars i {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+}
+
+.sound-ctrl.is-on .sound-ctrl__bars i {
+  height: 14px;
+  background: var(--accent);
+  animation: sound-bar 0.9s ease-in-out infinite alternate;
+}
+
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.sound-ctrl.is-on .sound-ctrl__bars i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+
+@keyframes sound-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-ctrl__panel {
+    transition: none;
+  }
+
+  .sound-ctrl.is-on .sound-ctrl__bars i {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+/* En celular, barra de volumen más corta */
+@media (max-width: 640px) {
+  .sound-ctrl__music input {
+    width: 76px;
+  }
+}
