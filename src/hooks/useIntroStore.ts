@@ -1,18 +1,14 @@
 import { useSyncExternalStore } from 'react'
 
-/** Store global mínimo: indica si la intro del foco terminó. */
+/** Store global mínimo: indica si la intro (enjambre de cursores) terminó. */
 let introDone = false
-/** true si se terminó con "Saltar intro" (la felpa aparece ya en su lugar). */
-let skipped = false
 const listeners = new Set<() => void>()
 
 export const introStore = {
   get: () => introDone,
-  wasSkipped: () => skipped,
-  setDone(value: boolean, viaSkip = false) {
+  setDone(value: boolean) {
     if (value === introDone) return
     introDone = value
-    skipped = value && viaSkip
     listeners.forEach((l) => l())
   },
   subscribe(listener: () => void) {
