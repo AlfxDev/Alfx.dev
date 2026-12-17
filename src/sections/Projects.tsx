@@ -8,7 +8,7 @@ import { PhoneShots } from '../components/PhoneShots'
 import { WebShots } from '../components/WebShots'
 import { PROJECTS, type Project } from '../config/projects'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { collectSketches, revealSketches, sketchSection } from '../lib/build'
+import { buildStart, collectSketches, revealSketches, sketchSection } from '../lib/build'
 import { sound } from '../lib/sound'
 import '../styles/sketch.css'
 import '../styles/projects.css'
@@ -115,7 +115,7 @@ export default function Projects() {
       if (!root) return
 
       // Al llegar, la música suma el pulso grave.
-      ScrollTrigger.create({ trigger: root, start: 'top 75%', once: true, onEnter: () => sound.stage(3) })
+      ScrollTrigger.create({ trigger: root, start: buildStart(), once: true, onEnter: () => sound.stage(3) })
 
       const sections: ReturnType<typeof sketchSection>[] = []
       root.querySelectorAll<HTMLElement>('.project').forEach((article) => {
@@ -133,7 +133,7 @@ export default function Projects() {
 
           // Movimiento reducido: aparece con un fade al llegar.
           if (reduced) {
-            ScrollTrigger.create({ trigger, start: 'top 75%', once: true, onEnter: () => revealSketches(blocks, true) })
+            ScrollTrigger.create({ trigger, start: buildStart(), once: true, onEnter: () => revealSketches(blocks, true) })
             return
           }
 
@@ -142,7 +142,7 @@ export default function Projects() {
           sections.push(section)
           ScrollTrigger.create({
             trigger,
-            start: 'top 75%',
+            start: buildStart(),
             end: 'bottom 25%',
             onEnter: () => section.run(),
             onEnterBack: () => section.run(),

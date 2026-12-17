@@ -5,6 +5,13 @@ import { sound } from './sound'
 
 gsap.registerPlugin(MotionPathPlugin)
 
+/** Celular: secciones altas y scroll rápido, así que los agentes trabajan más ligero y arrancan antes. */
+const compact = () => window.innerWidth < 640
+/** Separación entre un bloque y el siguiente al construir. */
+const pace = () => (compact() ? 0.15 : 0.24)
+/** Dónde arranca la construcción de una tanda (ScrollTrigger `start`). */
+export const buildStart = () => (compact() ? 'top 90%' : 'top 75%')
+
 /** Bloques `.sketch` dentro de `root`, ordenados por `data-step`. */
 export function getSketches(root: Element) {
   return gsap.utils
@@ -167,7 +174,7 @@ export function buildTimeline(blocks: HTMLElement[]) {
   )
 
   blocks.forEach((block, i) => {
-    const at = 0.5 + i * 0.24
+    const at = (compact() ? 0.3 : 0.5) + i * pace()
     const helpers = helpersFor(i)
     const label = labelOf(block)
     helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `armando ${label}`))
@@ -194,7 +201,7 @@ export function markTimeline(blocks: HTMLElement[]) {
   const tl = gsap.timeline()
   blocks.forEach((block, i) => {
     const box = block.querySelector('.sketch__box')
-    const at = i * 0.22
+    const at = i * (compact() ? 0.15 : 0.22)
     const helpers = helpersFor(i)
     const label = labelOf(block)
     helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `revisando ${label}`))

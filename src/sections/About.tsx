@@ -8,7 +8,7 @@ import { Sketch } from '../components/Sketch'
 import { GithubIcon } from '../components/BrandIcons'
 import { contacts } from '../config/contacts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { collectSketches, revealSketches, sketchSection } from '../lib/build'
+import { buildStart, collectSketches, revealSketches, sketchSection } from '../lib/build'
 import { sound } from '../lib/sound'
 import '../styles/sketch.css'
 import '../styles/about.css'
@@ -39,21 +39,21 @@ export default function About() {
       const sections: ReturnType<typeof sketchSection>[] = []
 
       // Al llegar, la música suma el arpegio.
-      ScrollTrigger.create({ trigger: root, start: 'top 75%', once: true, onEnter: () => sound.stage(2) })
+      ScrollTrigger.create({ trigger: root, start: buildStart(), once: true, onEnter: () => sound.stage(2) })
 
       groups.forEach((group) => {
         const blocks = collectSketches(group)
         const trigger = group[0]
         if (!blocks.length || !trigger) return
         if (reduced) {
-          ScrollTrigger.create({ trigger, start: 'top 75%', once: true, onEnter: () => revealSketches(blocks, true) })
+          ScrollTrigger.create({ trigger, start: buildStart(), once: true, onEnter: () => revealSketches(blocks, true) })
           return
         }
         const section = sketchSection(blocks)
         sections.push(section)
         ScrollTrigger.create({
           trigger,
-          start: 'top 75%',
+          start: buildStart(),
           end: 'bottom 25%',
           onEnter: () => section.run(),
           onEnterBack: () => section.run(),

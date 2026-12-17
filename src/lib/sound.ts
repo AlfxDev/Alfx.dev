@@ -132,7 +132,7 @@ let step = 0
 const BPM = 84
 const STEP = 60 / BPM / 4 // semicorchea
 const STEPS_PER_CHORD = 32 // dos compases por acorde
-const MUSIC_LEVEL = 0.32
+const MUSIC_LEVEL = 0.8
 
 /** La menor, colores suaves: Am9 → Fmaj7 → Cmaj7 → Em7. Frecuencias del acorde y raíz grave. */
 const CHORDS = [
@@ -195,19 +195,21 @@ function scheduleStep(i: number, t: number) {
 
   // Etapa 0+: colchón grave en la raíz, dos osciladores apenas desafinados.
   if (inChord === 0) {
-    voice(padFilter, chord.root * 2, t, chordDur, 0.07, 'sine', 1.6)
-    voice(padFilter, chord.root * 2, t, chordDur, 0.03, 'triangle', 1.6, 7)
+    voice(padFilter, chord.root * 2, t, chordDur, 0.09, 'sine', 1.6)
+    voice(padFilter, chord.root * 2, t, chordDur, 0.04, 'triangle', 1.6, 7)
+    // La misma raíz una octava arriba: los parlantes de celular casi no reproducen los graves.
+    voice(padFilter, chord.root * 4, t, chordDur, 0.05, 'triangle', 1.8, -5)
   }
 
   // Etapa 1+: el acorde entero, entrando lento.
   if (stage >= 1 && inChord === 0) {
-    chord.tones.forEach((f, k) => voice(padFilter!, f, t + k * 0.05, chordDur, 0.022, 'triangle', 2.2, k % 2 ? 6 : -6))
+    chord.tones.forEach((f, k) => voice(padFilter!, f, t + k * 0.05, chordDur, 0.04, 'triangle', 2.2, k % 2 ? 6 : -6))
   }
 
   // Etapa 2+: arpegio suelto en corcheas, con eco.
   if (stage >= 2 && i % 2 === 0 && Math.random() < 0.55) {
     const f = chord.tones[Math.floor(Math.random() * chord.tones.length)] * 2
-    voice(echoIn, f, t, 0.12, 0.035, 'triangle', 0.005)
+    voice(echoIn, f, t, 0.14, 0.06, 'triangle', 0.005)
   }
 
   // Etapa 3+: pulso grave y redondo en el 1 y el 3 de cada compás.
@@ -217,7 +219,7 @@ function scheduleStep(i: number, t: number) {
     osc.frequency.setValueAtTime(chord.root * 2, t)
     osc.frequency.exponentialRampToValueAtTime(chord.root, t + 0.25)
     gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.01)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45)
     osc.connect(gain).connect(musicBus)
     osc.start(t)
@@ -227,7 +229,7 @@ function scheduleStep(i: number, t: number) {
   // Etapa 4: brillo arriba, notas largas y agudas.
   if (stage >= 4 && i % 8 === 4 && Math.random() < 0.7) {
     const f = chord.tones[Math.floor(Math.random() * chord.tones.length)] * 4
-    voice(echoIn, f, t, 0.8, 0.012, 'sine', 0.3)
+    voice(echoIn, f, t, 0.8, 0.02, 'sine', 0.3)
   }
 }
 
@@ -244,7 +246,7 @@ function tick() {
 /** El filtro se abre con cada etapa: la música se vuelve más brillante a medida que avanzás. */
 function applyStage() {
   if (!ctx || !padFilter) return
-  const cutoff = [450, 900, 1400, 2000, 3200][Math.max(0, stage)] ?? 3200
+  const cutoff = [900, 1400, 1900, 2500, 3600][Math.max(0, stage)] ?? 3600
   padFilter.frequency.setTargetAtTime(cutoff, ctx.currentTime, 1.5)
 }
 

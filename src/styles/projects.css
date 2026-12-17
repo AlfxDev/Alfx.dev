@@ -420,6 +420,30 @@
 
 /* Tablet y celular: una columna, la maqueta después del encabezado */
 @media (max-width: 899px) {
+  /* Las tres capturas de celular entran en el ancho de la pantalla */
+  .projects__mock {
+    justify-self: stretch;
+    max-width: 100%;
+  }
+
+  .shots {
+    --w: min(250px, 48vw);
+    width: 100%;
+  }
+
+  .shots__item--1 {
+    translate: -40% 4%;
+  }
+
+  .shots__item--2 {
+    translate: 40% 4%;
+  }
+
+  .web-shots {
+    --w: 100%;
+    margin-inline: auto;
+  }
+
   .project,
   .project--flip {
     grid-template-columns: minmax(0, 1fr);

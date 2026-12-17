@@ -162,10 +162,14 @@
   }
 }
 
-/* En celular los costados son angostos: ociosos, todavía más tenues */
+/* En celular no hay costados libres: los ociosos desaparecen y solo se ven los que trabajan */
 @media (max-width: 640px) {
   .agent-cursor:not(.is-working) > * {
-    opacity: 0.35;
+    opacity: 0;
+  }
+
+  .intro:not(.is-done) .agent-cursor > * {
+    opacity: 1;
   }
 }
 

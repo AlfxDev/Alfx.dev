@@ -12,7 +12,7 @@ import { contacts } from '../config/contacts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { swarm } from '../lib/swarm'
 import { sound } from '../lib/sound'
-import { addFlight, collectSketches, onScreen, revealSketches, sketchSection } from '../lib/build'
+import { addFlight, buildStart, collectSketches, onScreen, revealSketches, sketchSection } from '../lib/build'
 import '../styles/sketch.css'
 import '../styles/closing.css'
 
@@ -176,7 +176,7 @@ export default function Closing() {
       if (reduced) {
         ScrollTrigger.create({
           trigger: root,
-          start: 'top 75%',
+          start: buildStart(),
           once: true,
           onEnter: () => revealSketches([...headBlocks, ...termBlocks], true),
         })
@@ -218,7 +218,7 @@ export default function Closing() {
 
       ScrollTrigger.create({
         trigger: head,
-        start: 'top 75%',
+        start: buildStart(),
         end: 'bottom 25%',
         onEnter: () => see(0),
         // Al volver, los agentes marcan el contacto (solo con todo el cierre ya armado).
