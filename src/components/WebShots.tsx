@@ -1,27 +1,31 @@
 import type { Shot } from '../config/projects'
 
 /**
- * Capturas de una web: la de escritorio en una ventana de navegador
- * y, si hay, la de celular encima en la esquina.
+ * Capturas de una web: hasta tres ventanas de navegador apiladas (la principal adelante,
+ * las otras asomando detrás) y, si hay, la de celular encima en la esquina.
  */
-export function WebShots({ shots, url }: { shots: Shot[]; url: string }) {
+export function WebShots({ shots, mobile, url }: { shots: Shot[]; mobile?: Shot; url: string }) {
   const base = import.meta.env.BASE_URL
-  const [desk, mobile] = shots
-  if (!desk) return <div className="web-shots web-shots--empty" />
+  if (!shots.length) return <div className="web-shots web-shots--empty" />
+  const host = url.replace(/^https?:\/\//, '')
   return (
     <div className="web-shots">
-      <figure className="web-shots__desk">
-        <div className="web-shots__window">
-          <div className="web-shots__bar" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <span>{url.replace(/^https?:\/\//, '')}</span>
-          </div>
-          <img src={base + desk.src} alt={desk.alt} width={desk.width} height={desk.height} loading="lazy" decoding="async" />
-        </div>
-        <figcaption>{desk.caption}</figcaption>
-      </figure>
+      <div className="web-shots__stack">
+        {shots.slice(0, 3).map((s, i) => (
+          <figure key={s.src} className={`web-shots__desk web-shots__desk--${i}`}>
+            <div className="web-shots__window">
+              <div className="web-shots__bar" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <span>{host}</span>
+              </div>
+              <img src={base + s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
       {mobile && (
         <figure className="web-shots__mobile">
           <div className="shots__phone">

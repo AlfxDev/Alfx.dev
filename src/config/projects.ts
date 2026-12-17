@@ -25,10 +25,12 @@ export interface Project {
   device: 'phone' | 'web'
   /** Viven en public/assets/<proyecto>/. La primera es la principal. Vacío = boceto sin imagen. */
   shots: Shot[]
+  /** Solo para `web`: captura de celular que va encima de la ventana. */
+  mobile?: Shot
 }
 
 const phone = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, width: 738, height: 1500 })
-const desk = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, width: 1440, height: 900 })
+const desk = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, width: 1340, height: 611 })
 const mobile = (src: string, alt: string): Shot => ({ src, alt, caption: 'Celular', width: 780, height: 1586 })
 
 export const PROJECTS: Project[] = [
@@ -89,12 +91,22 @@ export const PROJECTS: Project[] = [
     device: 'web',
     shots: [
       desk(
-        'assets/biblioteca/escritorio.webp',
-        'Portada de la Biblioteca Virtual del IES Intendente Hugo Herrera con el buscador de recursos',
-        'Inicio · escritorio',
+        'assets/biblioteca/recurso.webp',
+        'Ficha de un recurso en la Biblioteca Virtual: portada, materia, carrera, fecha de publicación y resumen',
+        'Repositorio · ficha de un recurso',
       ),
-      mobile('assets/biblioteca/celular.webp', 'Portada de la Biblioteca Virtual vista desde un celular'),
+      desk(
+        'assets/biblioteca/repositorio.webp',
+        'Listado del repositorio con trabajos prácticos por materia, formato PDF o DOCX y descarga',
+        'Repositorio',
+      ),
+      desk(
+        'assets/biblioteca/carreras.webp',
+        'Página de carreras de la Biblioteca Virtual con los profesorados del instituto',
+        'Carreras',
+      ),
     ],
+    mobile: mobile('assets/biblioteca/celular.webp', 'Portada de la Biblioteca Virtual vista desde un celular'),
   },
   {
     id: 'meccagym',
@@ -105,23 +117,33 @@ export const PROJECTS: Project[] = [
     lead: 'La plataforma para gestionar el gimnasio: un **portal para los profesores** y otro **para los socios**, con cuotas, rutinas, dietas y mails automáticos.',
     facts: ['4 meses de desarrollo', 'Infraestructura en planes gratuitos'],
     features: [
-      { title: 'Portal de profesores', text: 'Administración de los clientes del gimnasio.' },
+      { title: 'Portal de profesores', text: 'Clientes, rutinas, progreso y nutrición de cada socio.' },
       { title: 'Portal de socios', text: 'Cada socio ve su rutina y su dieta.' },
-      { title: 'Cuotas', text: 'Seguimiento de las cuotas de cada socio.' },
-      { title: 'Rutinas', text: 'Planes de entrenamiento para cada socio.' },
-      { title: 'Dietas', text: 'Planes de alimentación asignados.' },
-      { title: 'Mails automáticos', text: 'Avisos que se envían solos.' },
+      { title: 'Rutinas por mesociclo', text: 'Semanas, días y ejercicios con peso y RIR, exportables a PDF.' },
+      { title: 'Ejecución en 3D', text: 'Cada ejercicio muestra cómo hacerlo.' },
+      { title: 'Nutrición y macros', text: 'Calorías y macros calculados con la fórmula Mifflin-St Jeor.' },
+      { title: 'Cuotas y mails', text: 'Vencimientos de cada socio y avisos automáticos por mail.' },
     ],
     stack: ['React', 'Firebase', 'Vercel'],
     url: 'https://meccagymapp.vercel.app',
     device: 'web',
     shots: [
       desk(
-        'assets/meccagym/escritorio.webp',
-        'Pantalla de acceso de Mecca Gym para elegir entre el portal de socios y el de profesores',
-        'Acceso a los portales',
+        'assets/meccagym/rutinas.webp',
+        'Portal de profesores de Mecca Gym: rutina por mesociclo con días, ejercicios, peso, RIR y ejecución en 3D',
+        'Profesores · Rutinas',
       ),
-      mobile('assets/meccagym/celular.webp', 'Pantalla de acceso de Mecca Gym vista desde un celular'),
+      desk(
+        'assets/meccagym/clientes.webp',
+        'Directorio de clientes de Mecca Gym con el estado de la cuota de cada socio (nombres ocultos)',
+        'Profesores · Clientes',
+      ),
+      desk(
+        'assets/meccagym/recetario.webp',
+        'Recetario de Mecca Gym con recetas por objetivo, calorías y macros',
+        'Recetario',
+      ),
     ],
+    mobile: mobile('assets/meccagym/celular.webp', 'Pantalla de acceso de Mecca Gym vista desde un celular'),
   },
 ]

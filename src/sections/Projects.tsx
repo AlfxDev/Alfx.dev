@@ -61,7 +61,7 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
       </div>
 
       <Sketch label="capturas" step={6} className="projects__mock" image>
-        {p.device === 'phone' ? <PhoneShots shots={p.shots} /> : <WebShots shots={p.shots} url={p.url} />}
+        {p.device === 'phone' ? <PhoneShots shots={p.shots} /> : <WebShots shots={p.shots} mobile={p.mobile} url={p.url} />}
       </Sketch>
 
       <Sketch label="características" step={7} className="projects__features">

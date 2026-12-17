@@ -268,28 +268,66 @@
   visibility: hidden;
 }
 
-/* ---- Capturas de una web: navegador + celular encima ---- */
+/* ---- Capturas de una web: ventanas apiladas + celular encima ---- */
 .web-shots {
   --w: min(600px, 86vw);
   position: relative;
   width: var(--w);
   max-width: 100%;
-  padding: 12px 0 28px;
+  padding: 0 0 8px;
 }
 
 .web-shots--empty {
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 9;
+}
+
+/* Las tres ventanas comparten celda; las de atrás asoman arriba */
+.web-shots__stack {
+  display: grid;
+  padding-top: 15%;
 }
 
 .web-shots__desk {
+  grid-area: 1 / 1;
   margin: 0;
+}
+
+.web-shots__desk--0 {
+  z-index: 2;
+}
+
+.web-shots__desk--1,
+.web-shots__desk--2 {
+  z-index: 1;
+  filter: brightness(0.5);
+}
+
+.web-shots__desk--1 {
+  translate: -7% -24%;
+  scale: 0.84;
+  rotate: -2deg;
+}
+
+.web-shots__desk--2 {
+  translate: 7% -14%;
+  scale: 0.9;
+  rotate: 1.5deg;
+}
+
+.web-shots__desk--1 figcaption,
+.web-shots__desk--2 figcaption {
+  visibility: hidden;
 }
 
 .web-shots__window {
   overflow: hidden;
   background: #1a1a1f;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  border-radius: 12px;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+}
+
+.web-shots__desk--0 .web-shots__window {
   box-shadow: 0 40px 90px -30px rgba(229, 38, 43, 0.35);
 }
 
@@ -297,7 +335,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -335,22 +373,23 @@
 
 .web-shots__mobile {
   position: absolute;
-  right: -4%;
+  z-index: 3;
+  right: -3%;
   bottom: 0;
-  width: 26%;
+  width: 21%;
   margin: 0;
 }
 
 .web-shots__mobile .shots__phone {
-  padding: 5px;
-  border-radius: 22px;
+  padding: 4px;
+  border-radius: 20px;
 }
 
 .web-shots__mobile img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 17px;
+  border-radius: 16px;
 }
 
 /* Tablet y celular: una columna, la maqueta después del encabezado */
