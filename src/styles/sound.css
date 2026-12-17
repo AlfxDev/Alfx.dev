@@ -1,9 +1,86 @@
-/* Botón de sonido: fijo abajo a la derecha, por encima de la intro */
-.sound-toggle {
+/* Controles de sonido: fijos abajo a la derecha, por encima de la intro */
+.sound-ctrl {
   position: fixed;
   right: clamp(12px, 2.5vw, 28px);
   bottom: clamp(12px, 2.5vw, 28px);
   z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Volumen de la música (solo con el sonido prendido) */
+.sound-ctrl__music {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  color: var(--muted);
+  background: rgba(13, 13, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: music-in 0.3s ease-out both;
+}
+
+@keyframes music-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+.sound-ctrl__music input {
+  width: 92px;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sound-ctrl__music input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), rgba(255, 255, 255, 0.18) var(--fill));
+}
+
+.sound-ctrl__music input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), rgba(255, 255, 255, 0.18) var(--fill));
+}
+
+.sound-ctrl__music input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sound-ctrl__music input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.sound-ctrl__music input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Botón de sonido */
+.sound-toggle {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -75,14 +152,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sound-ctrl__music {
+    animation: none;
+  }
+
   .sound-toggle.is-on .sound-toggle__bars i {
     animation: none;
     transform: scaleY(0.7);
   }
 }
 
-/* En celular, solo el ecualizador */
+/* En celular, solo el ecualizador y una barra de volumen más corta */
 @media (max-width: 640px) {
+  .sound-ctrl__music input {
+    width: 72px;
+  }
+
   .sound-toggle {
     padding: 0 12px;
   }

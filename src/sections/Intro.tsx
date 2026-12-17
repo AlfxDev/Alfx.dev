@@ -13,9 +13,10 @@ import '../styles/intro.css'
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin)
 
-/** Menos cursores en pantallas chicas: rinde mejor y no satura. */
+/** Los 14 agentes en todas las pantallas: cada uno tiene su ficha en los créditos.
+ * En celular no saturan porque, ociosos, se ocultan. */
 const COUNT_DESKTOP = 14
-const COUNT_MOBILE = 8
+const COUNT_MOBILE = 14
 
 /** La flecha del SVG apunta hacia arriba a la izquierda (-135°). */
 const ARROW_BASE_DEG = -135

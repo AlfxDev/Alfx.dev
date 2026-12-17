@@ -273,3 +273,18 @@
 .intro__gate-dot {
   color: var(--accent);
 }
+
+/* Acoplado sobre su ficha de los créditos: visible siempre, sin nombre desplegado */
+.agent-cursor.is-docked > * {
+  opacity: 1 !important;
+}
+
+.agent-cursor.is-docked .agent-cursor__tag {
+  scale: 1;
+}
+
+.agent-cursor.is-docked .agent-cursor__label {
+  max-width: 0;
+  padding: 0;
+  opacity: 0;
+}

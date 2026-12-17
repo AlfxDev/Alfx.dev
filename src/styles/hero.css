@@ -73,13 +73,17 @@
 
 /* Foto recortada, al centro, apoyada en el borde inferior y fundida con el fondo */
 .hero__photo {
+  /* Centrada calculando `left` (mitad de pantalla menos mitad de foto), sin translate:
+     así el arrastre de los agentes (que usa transform) no puede descentrarla,
+     y queda centrada aunque sea más ancha que la pantalla. */
+  --photo-h: min(97svh, 1080px); /* protagonista: la cabeza "muerde" la palabra de atrás */
+  --photo-w: calc(var(--photo-h) * 1086 / 1448);
   position: absolute;
   z-index: 1;
   bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  height: min(97svh, 1080px); /* protagonista: la cabeza "muerde" la palabra de atrás */
-  aspect-ratio: 1086 / 1448;
+  left: calc(50% - var(--photo-w) / 2);
+  height: var(--photo-h);
+  width: var(--photo-w);
 }
 
 .hero__photo .sketch__content,
@@ -172,7 +176,7 @@
   .hero__photo {
     bottom: auto;
     top: 9svh;
-    height: 67svh;
+    --photo-h: 67svh;
   }
 
   .hero__corner--left {

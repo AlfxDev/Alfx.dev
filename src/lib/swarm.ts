@@ -54,9 +54,13 @@ export const swarm = {
   done(cursor: HTMLElement) {
     cursor.classList.remove('is-working')
   },
+  /** Un agente se acopla sobre algo (su ficha en los créditos): visible, quieto y sin nombre desplegado. */
+  dock(cursor: HTMLElement) {
+    cursor.classList.add('is-docked')
+  },
   /** Todos vuelven a estar ociosos (nombre plegado). */
   rest() {
-    cursors.forEach((c) => c.classList.remove('is-working'))
+    cursors.forEach((c) => c.classList.remove('is-working', 'is-docked'))
   },
   /** Corta cualquier movimiento en curso de los cursores. */
   stop() {

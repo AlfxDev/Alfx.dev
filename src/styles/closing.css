@@ -212,6 +212,16 @@
   border-radius: 999px;
 }
 
+/* Ficha "firmada": su agente ya llegó y la enciende con su color */
+.closing__agent {
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.closing__agent.is-agent-here {
+  background: color-mix(in srgb, var(--agent) 18%, #0d0d12);
+  box-shadow: 0 0 18px -4px var(--agent);
+}
+
 .closing__by {
   margin: 26px 0 0;
   font-size: 1.125rem;

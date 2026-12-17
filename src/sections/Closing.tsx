@@ -107,23 +107,34 @@ function creditsTimeline(credits: HTMLElement) {
   const tl = gsap.timeline()
   tl.fromTo(chips, { autoAlpha: 0, y: 8, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.8)', stagger: 0.06 })
   chips.forEach((chip, i) => {
-    tl.call(() => sound.blip(i), [], i * 0.06)
     const c = cursors[i]
     if (c) {
+      const at = 0.1 + i * 0.06
+      // Se acopla exacto sobre el robot de su ficha: el robot del cursor queda 19 px a la derecha
+      // y 15 px abajo de la punta de la flecha, así que se apunta a esa distancia del de la ficha.
       addFlight(
         tl,
         c,
         () => {
-          const r = chip.getBoundingClientRect()
-          return onScreen({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.55 })
+          const bot = (chip.querySelector('.agent-bot') ?? chip).getBoundingClientRect()
+          return onScreen({ x: bot.left - 20, y: bot.top - 16 })
         },
-        0.1 + i * 0.06,
+        at,
+      )
+      tl.call(
+        () => {
+          swarm.dock(c)
+          chip.classList.add('is-agent-here')
+          sound.blip(i)
+        },
+        [],
+        at + 0.5,
       )
     }
   })
   addClick(tl, cursors, 0.1 + chips.length * 0.06 + 0.55)
   tl.fromTo(by, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '>-0.1')
-  tl.to({}, { duration: 1.4 }) // un momento quietos sobre sus nombres antes de volver a deambular
+  tl.to({}, { duration: 2.4 }) // un rato acoplados sobre sus fichas antes de volver a deambular
   return tl
 }
 

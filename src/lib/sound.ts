@@ -132,7 +132,23 @@ let step = 0
 const BPM = 84
 const STEP = 60 / BPM / 4 // semicorchea
 const STEPS_PER_CHORD = 32 // dos compases por acorde
-const MUSIC_LEVEL = 0.8
+/** Volumen máximo de la música (con el control al 100 %). */
+const MUSIC_MAX = 0.32
+const MUSIC_KEY = 'alfx:music'
+/** Nivel elegido por el visitante, de 0 a 1. Por defecto 80 %: de fondo, unos 4 dB debajo del máximo. */
+let musicVolume = readMusicVolume()
+
+function readMusicVolume() {
+  try {
+    const v = Number(localStorage.getItem(MUSIC_KEY))
+    return localStorage.getItem(MUSIC_KEY) !== null && v >= 0 && v <= 1 ? v : 0.8
+  } catch {
+    return 0.8
+  }
+}
+
+/** Ganancia real de la música según el control (curva cuadrática: el oído no es lineal). */
+const musicGain = () => Math.max(0.0001, MUSIC_MAX * musicVolume * musicVolume)
 
 /** La menor, colores suaves: Am9 → Fmaj7 → Cmaj7 → Em7. Frecuencias del acorde y raíz grave. */
 const CHORDS = [
@@ -147,7 +163,14 @@ function buildMusicGraph() {
   musicBus = ctx.createGain()
   musicBus.gain.value = 0.0001
   duckBus = ctx.createGain()
-  musicBus.connect(duckBus).connect(master)
+  // Compresor propio de la música: la nivela para que nada sobresalga del fondo.
+  const leveler = ctx.createDynamicsCompressor()
+  leveler.threshold.value = -26
+  leveler.knee.value = 12
+  leveler.ratio.value = 3.5
+  leveler.attack.value = 0.02
+  leveler.release.value = 0.3
+  musicBus.connect(leveler).connect(duckBus).connect(master)
 
   padFilter = ctx.createBiquadFilter()
   padFilter.type = 'lowpass'
@@ -256,7 +279,7 @@ function startMusic() {
   if (!musicBus) return
   applyStage()
   musicBus.gain.cancelScheduledValues(ctx.currentTime)
-  musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 1.2)
+  musicBus.gain.setTargetAtTime(musicGain(), ctx.currentTime, 1.2)
   nextStepTime = ctx.currentTime + 0.1
   schedulerId = window.setInterval(tick, 50)
   tick()
@@ -329,6 +352,26 @@ export const sound = {
   /** Con la preferencia guardada en "on": despierta el audio en el primer gesto. */
   wake() {
     if (enabled) ensureContext()
+  },
+
+  /** Volumen de la música elegido (0 a 1). */
+  get musicVolume() {
+    return musicVolume
+  },
+
+  /** Cambia el volumen de la música al instante y lo recuerda. */
+  setMusicVolume(v: number) {
+    musicVolume = Math.min(1, Math.max(0, v))
+    try {
+      localStorage.setItem(MUSIC_KEY, String(musicVolume))
+    } catch {
+      /* modo privado */
+    }
+    if (ctx && musicBus && schedulerId !== null) {
+      musicBus.gain.cancelScheduledValues(ctx.currentTime)
+      musicBus.gain.setTargetAtTime(musicGain(), ctx.currentTime, 0.08)
+    }
+    listeners.forEach((fn) => fn())
   },
 
   /** La página llegó a una nueva etapa: la música suma capas (nunca baja). */
