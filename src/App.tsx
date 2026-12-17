@@ -1,5 +1,6 @@
 import Intro from './sections/Intro'
 import { SoundToggle } from './components/SoundToggle'
+import { UserAgent } from './components/UserAgent'
 import Hero from './sections/Hero'
 import About from './sections/About'
 import Projects from './sections/Projects'
@@ -15,6 +16,7 @@ export default function App() {
     <>
       <Intro />
       <SoundToggle />
+      <UserAgent />
       <main>
         <Hero />
         <About />
