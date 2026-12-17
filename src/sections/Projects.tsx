@@ -85,7 +85,7 @@ export default function Projects() {
           </Sketch>
           <Sketch label="estado" step={2}>
             <p className="projects__status">
-              <span className="projects__status-dot" /> En desarrollo
+              <span className="projects__status-dot" /> En producción · v1.2.0.0
             </p>
           </Sketch>
           <Sketch label="párrafo" step={3}>
