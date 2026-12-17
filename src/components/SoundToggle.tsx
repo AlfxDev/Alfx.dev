@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore }
 import type { CSSProperties } from 'react'
 import { Music, Volume2, VolumeX } from 'lucide-react'
 import { sound } from '../lib/sound'
+import { useT } from '../i18n/strings'
 import '../styles/sound.css'
 
 /** Cuánto queda desplegado sin que nadie lo toque. */
@@ -22,6 +23,7 @@ export function SoundToggle() {
   const on = useSyncExternalStore(sound.subscribe, () => sound.enabled)
   const music = useSyncExternalStore(sound.subscribe, () => sound.musicVolume)
   const [open, setOpen] = useState(false)
+  const t = useT()
   const rootRef = useRef<HTMLDivElement>(null)
   const timer = useRef<number | undefined>(undefined)
   const announced = useRef(false)
@@ -113,7 +115,7 @@ export function SoundToggle() {
           }}
         >
           {on ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-          {on ? 'Sonido on' : 'Sonido off'}
+          {on ? t.sound.on : t.sound.off}
         </button>
         {on && (
           <label className="sound-ctrl__music">
@@ -128,7 +130,7 @@ export function SoundToggle() {
                 sound.setMusicVolume(Number(e.target.value) / 100)
                 scheduleClose()
               }}
-              aria-label="Volumen de la música"
+              aria-label={t.sound.music}
               style={{ '--fill': fill } as CSSProperties}
             />
           </label>
@@ -140,7 +142,7 @@ export function SoundToggle() {
         className="sound-ctrl__icon"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={on ? 'Sonido prendido: abrir controles' : 'Sonido apagado: abrir controles'}
+        aria-label={on ? t.sound.openOn : t.sound.openOff}
         onClick={() => (open ? setOpen(false) : openFor())}
       >
         <span className="sound-ctrl__bars" aria-hidden="true">

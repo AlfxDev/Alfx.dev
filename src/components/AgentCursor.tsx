@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Agent, Face } from '../config/agents'
+import { useLang } from '../i18n/lang'
 
 /**
  * Cursor de mini agente: flecha de su color y, pegado a la punta, un mini robot
@@ -9,6 +10,7 @@ import type { Agent, Face } from '../config/agents'
  * El wrapper se mueve con x/y; la flecha rota sola (pivote en la punta).
  */
 export function AgentCursor({ agent }: { agent: Agent }) {
+  const lang = useLang()
   const style = { '--agent': agent.color, '--agent-ink': agent.ink } as CSSProperties
   return (
     <div className="agent-cursor" style={style} aria-hidden="true">
@@ -24,7 +26,7 @@ export function AgentCursor({ agent }: { agent: Agent }) {
       <span className="agent-cursor__tag">
         <AgentBot face={agent.face} />
         <span className="agent-cursor__label">
-          <span className="agent-cursor__name">{agent.name}</span>
+          <span className="agent-cursor__name">{agent.name[lang]}</span>
           <span className="agent-cursor__action" />
         </span>
       </span>

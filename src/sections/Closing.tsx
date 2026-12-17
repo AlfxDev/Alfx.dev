@@ -9,6 +9,8 @@ import { GithubIcon } from '../components/BrandIcons'
 import { Mail, MessageCircle } from 'lucide-react'
 import { AGENTS } from '../config/agents'
 import { contacts } from '../config/contacts'
+import { useLang } from '../i18n/lang'
+import { useT } from '../i18n/strings'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { swarm } from '../lib/swarm'
 import { sound } from '../lib/sound'
@@ -170,6 +172,9 @@ function once(make: () => gsap.core.Timeline) {
  */
 export default function Closing() {
   const reduced = useReducedMotion()
+  const lang = useLang()
+  const t = useT()
+  const L = t.sketch
   const rootRef = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -252,24 +257,22 @@ export default function Closing() {
     <section ref={rootRef} id="contacto" className="closing" aria-labelledby="closing-title">
       <div className="closing__inner">
         <div className="closing__head">
-          <Sketch label="etiqueta" step={0}>
-            <p className="closing__eyebrow">¿Construimos lo próximo?</p>
+          <Sketch label={L.label} step={0}>
+            <p className="closing__eyebrow">{t.closing.eyebrow}</p>
           </Sketch>
-          <Sketch label="título" step={1}>
+          <Sketch label={L.title} step={1}>
             <h2 id="closing-title" className="closing__title">
-              Hablemos<span className="closing__dot">.</span>
+              {t.closing.title}
+              <span className="closing__dot">.</span>
             </h2>
           </Sketch>
-          <Sketch label="párrafo" step={2}>
-            <p className="closing__lead">
-              Si tenés un comercio, una institución o una idea que necesita una app o un sistema web, escribime y lo
-              armamos juntos.
-            </p>
+          <Sketch label={L.paragraph} step={2}>
+            <p className="closing__lead">{t.closing.lead}</p>
           </Sketch>
-          <Sketch label="botones" step={3}>
+          <Sketch label={L.buttons} step={3}>
             <div className="closing__ctas">
               <a className="closing__btn closing__btn--primary" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={18} aria-hidden="true" /> Escribime por WhatsApp
+                <MessageCircle size={18} aria-hidden="true" /> {t.closing.whatsapp}
               </a>
               <a className="closing__btn" href={`mailto:${contacts.email}`}>
                 <Mail size={18} aria-hidden="true" /> Mail
@@ -286,8 +289,8 @@ export default function Closing() {
           </Sketch>
         </div>
 
-        <Sketch label="terminal" step={4} className="closing__term-block">
-          <div className="closing__terminal" role="img" aria-label="Terminal: build, lint y deploy completos. alfx.dev está en producción.">
+        <Sketch label={L.terminal} step={4} className="closing__term-block">
+          <div className="closing__terminal" role="img" aria-label={t.closing.terminalLabel}>
             <div className="closing__term-bar" aria-hidden="true">
               <i />
               <i />
@@ -303,7 +306,7 @@ export default function Closing() {
                 </p>
               ))}
               <p className="closing__done">
-                <span className="closing__live" /> alfx.dev está en producción
+                <span className="closing__live" /> {t.closing.live}
               </p>
             </div>
           </div>
@@ -311,21 +314,21 @@ export default function Closing() {
       </div>
 
       <footer className="closing__credits">
-        <p className="closing__credits-title">Construido por {AGENTS.length} agentes</p>
+        <p className="closing__credits-title">{t.closing.builtBy(AGENTS.length)}</p>
         <ul className="closing__agents">
           {AGENTS.map((a) => (
             <li
-              key={a.name}
+              key={a.name.es}
               className="closing__agent"
               style={{ '--agent': a.color, '--agent-ink': a.ink } as CSSProperties}
             >
               <AgentBot face={a.face} size={22} />
-              {a.name}
+              {a.name[lang]}
             </li>
           ))}
         </ul>
         <p className="closing__by">
-          dirigidos por <strong>Alejandro</strong>
+          {t.closing.directedBy} <strong>Alejandro</strong>
         </p>
         <p className="closing__legal">© {YEAR} alfx.dev · Chaco, Argentina</p>
       </footer>

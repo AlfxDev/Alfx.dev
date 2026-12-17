@@ -2,6 +2,8 @@ import { gsap } from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { swarm } from './swarm'
 import { sound } from './sound'
+import { i18n } from '../i18n/lang'
+import { STRINGS } from '../i18n/strings'
 
 gsap.registerPlugin(MotionPathPlugin)
 
@@ -105,6 +107,9 @@ export function addFlight(
   )
 }
 
+/** Verbos de lo que hacen los agentes, en el idioma actual. */
+const does = () => STRINGS[i18n.get()].agentDoes
+
 /** Nombre del bloque (la etiqueta celeste del boceto), para decir qué hace cada agente. */
 function labelOf(block: HTMLElement) {
   return block.querySelector('.sketch__tag')?.textContent ?? ''
@@ -136,7 +141,7 @@ function addCarry(
   at: number,
 ) {
   const label = labelOf(block)
-  helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.05, `moviendo ${label}`))
+  helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.05, `${does().move} ${label}`))
   const grab = at + 0.55
   if (helpers.length) tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, grab)
   tl.call(sound.grab, [], grab)
@@ -177,7 +182,7 @@ export function buildTimeline(blocks: HTMLElement[]) {
     const at = (compact() ? 0.3 : 0.5) + i * pace()
     const helpers = helpersFor(i)
     const label = labelOf(block)
-    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `armando ${label}`))
+    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `${does().build} ${label}`))
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }
@@ -204,7 +209,7 @@ export function markTimeline(blocks: HTMLElement[]) {
     const at = i * (compact() ? 0.15 : 0.22)
     const helpers = helpersFor(i)
     const label = labelOf(block)
-    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `revisando ${label}`))
+    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06, `${does().review} ${label}`))
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }

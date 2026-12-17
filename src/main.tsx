@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'lenis/dist/lenis.css'
+// Tipografía fija (Inter variable, alojada en el sitio): misma letra en Windows, Mac, iPhone y Android.
+import '@fontsource-variable/inter/wght.css'
 import './styles/global.css'
 import App from './App'
 import { scroll } from './lib/scroll'

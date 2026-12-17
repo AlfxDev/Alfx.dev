@@ -460,3 +460,37 @@
   background: #f5b74a;
   box-shadow: 0 0 0 3px rgba(245, 183, 74, 0.18);
 }
+
+/* ---- Inclinación 3D: reflejo de luz que sigue al mouse, dentro de cada ventana y celular ---- */
+.shots,
+.web-shots {
+  transform-style: preserve-3d;
+}
+
+.shots__phone,
+.web-shots__window {
+  position: relative;
+}
+
+.shots__phone::after,
+.web-shots__window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  mix-blend-mode: screen;
+}
+
+.is-tilting .shots__phone::after,
+.is-tilting .web-shots__window::after {
+  opacity: 1;
+}

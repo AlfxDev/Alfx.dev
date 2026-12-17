@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react'
 import { AgentCursor } from '../components/AgentCursor'
 import { Volume2, VolumeX } from 'lucide-react'
 import { AGENTS } from '../config/agents'
+import { useT } from '../i18n/strings'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
@@ -29,6 +30,7 @@ const ARROW_BASE_DEG = -135
  * para que el hero los use para construirse.
  */
 export default function Intro() {
+  const t = useT()
   const reduced = useReducedMotion()
   const introDone = useIntroDone()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -186,32 +188,33 @@ export default function Intro() {
 
       <div className="intro__swarm">
         {AGENTS.slice(0, count).map((agent) => (
-          <AgentCursor key={agent.name} agent={agent} />
+          <AgentCursor key={agent.name.es} agent={agent} />
         ))}
       </div>
 
       {!started && (
         <div className="intro__gate" role="dialog" aria-labelledby="intro-gate-title">
-          <p className="intro__gate-kicker">Portfolio de Alejandro</p>
+          <p className="intro__gate-kicker">{t.gate.kicker}</p>
           <h2 id="intro-gate-title" className="intro__gate-title">
-            Este sitio lo arma un equipo de agentes<span className="intro__gate-dot">.</span>
+            {t.gate.title}
+            <span className="intro__gate-dot">.</span>
           </h2>
           <div className="intro__gate-actions">
             {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- es la única acción posible en este momento */}
             <button type="button" className="intro__gate-btn intro__gate-btn--primary" onClick={() => enter(true)} autoFocus>
-              <Volume2 size={18} aria-hidden="true" /> Entrar con sonido
+              <Volume2 size={18} aria-hidden="true" /> {t.gate.withSound}
             </button>
             <button type="button" className="intro__gate-btn" onClick={() => enter(false)}>
-              <VolumeX size={18} aria-hidden="true" /> Sin sonido
+              <VolumeX size={18} aria-hidden="true" /> {t.gate.noSound}
             </button>
           </div>
-          <p className="intro__gate-hint">Mejor con auriculares</p>
+          <p className="intro__gate-hint">{t.gate.hint}</p>
         </div>
       )}
 
       {started && !introDone && (
         <button type="button" className="intro__skip" onClick={skip}>
-          Saltar intro
+          {t.gate.skip}
         </button>
       )}
     </div>

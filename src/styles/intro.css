@@ -288,3 +288,54 @@
   padding: 0;
   opacity: 0;
 }
+
+/* Un agente saluda al visitante: visible, con nombre y "¡hola!" desplegados */
+.agent-cursor.is-greeting > * {
+  opacity: 1 !important;
+}
+
+.agent-cursor.is-greeting .agent-cursor__tag {
+  scale: 1;
+}
+
+.agent-cursor.is-greeting .agent-cursor__label {
+  max-width: 220px;
+  padding: 0 8px 0 5px;
+  opacity: 1;
+}
+
+/* ---- "Vos": el visitante como agente 15 (cuelga de la flecha del sistema) ---- */
+.user-agent {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 55;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+
+.user-agent.is-visible {
+  opacity: 1;
+}
+
+.user-agent__tag {
+  display: inline-flex;
+  align-items: center;
+  /* Debajo y a la derecha de la punta de la flecha del sistema */
+  margin: 22px 0 0 14px;
+  padding: 2px 9px 2px 2px;
+  background: rgba(13, 13, 18, 0.88);
+  border: 1.5px solid var(--agent);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6);
+}
+
+.user-agent__label {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--agent);
+}

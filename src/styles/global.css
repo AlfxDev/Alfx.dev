@@ -12,7 +12,8 @@
   /* El mismo rojo, más claro, para textos chicos: contraste 6.2 sobre el fondo (el otro queda en 4.4). */
   --accent-text: #ff4f54;
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-optical-sizing: auto;
   line-height: 1.5;
   color: var(--fg);
   background: var(--bg);
