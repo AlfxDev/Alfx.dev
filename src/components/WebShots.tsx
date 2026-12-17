@@ -2,9 +2,9 @@ import type { Shot } from '../config/projects'
 
 /**
  * Capturas de una web: hasta tres ventanas de navegador apiladas (la principal adelante,
- * las otras asomando detrás) y, si hay, la de celular encima en la esquina.
+ * las otras asomando detrás) y, si hay, hasta dos celulares encima en la esquina.
  */
-export function WebShots({ shots, mobile, url }: { shots: Shot[]; mobile?: Shot; url: string }) {
+export function WebShots({ shots, mobile, url }: { shots: Shot[]; mobile?: Shot[]; url: string }) {
   const base = import.meta.env.BASE_URL
   if (!shots.length) return <div className="web-shots web-shots--empty" />
   const host = url.replace(/^https?:\/\//, '')
@@ -26,13 +26,13 @@ export function WebShots({ shots, mobile, url }: { shots: Shot[]; mobile?: Shot;
           </figure>
         ))}
       </div>
-      {mobile && (
-        <figure className="web-shots__mobile">
+      {mobile?.slice(0, 2).map((m, i) => (
+        <figure key={m.src} className={`web-shots__mobile web-shots__mobile--${i}`}>
           <div className="shots__phone">
-            <img src={base + mobile.src} alt={mobile.alt} width={mobile.width} height={mobile.height} loading="lazy" decoding="async" />
+            <img src={base + m.src} alt={m.alt} width={m.width} height={m.height} loading="lazy" decoding="async" />
           </div>
         </figure>
-      )}
+      ))}
     </div>
   )
 }

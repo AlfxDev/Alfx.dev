@@ -25,13 +25,13 @@ export interface Project {
   device: 'phone' | 'web'
   /** Viven en public/assets/<proyecto>/. La primera es la principal. Vacío = boceto sin imagen. */
   shots: Shot[]
-  /** Solo para `web`: captura de celular que va encima de la ventana. */
-  mobile?: Shot
+  /** Solo para `web`: hasta dos capturas de celular encima de las ventanas (la primera adelante). */
+  mobile?: Shot[]
 }
 
 const phone = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, width: 738, height: 1500 })
 const desk = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, width: 1340, height: 611 })
-const mobile = (src: string, alt: string): Shot => ({ src, alt, caption: 'Celular', width: 780, height: 1586 })
+const mobile = (src: string, alt: string): Shot => ({ src, alt, caption: 'Celular', width: 592, height: 1074 })
 
 export const PROJECTS: Project[] = [
   {
@@ -106,7 +106,13 @@ export const PROJECTS: Project[] = [
         'Carreras',
       ),
     ],
-    mobile: mobile('assets/biblioteca/celular.webp', 'Portada de la Biblioteca Virtual vista desde un celular'),
+    mobile: [
+      mobile(
+        'assets/biblioteca/celular-carreras.webp',
+        'Carreras en el celular: el Profesorado en Física desplegado con las materias de primer año',
+      ),
+      mobile('assets/biblioteca/celular-repositorio.webp', 'Repositorio en el celular con filtros y documentos por materia'),
+    ],
   },
   {
     id: 'meccagym',
@@ -144,6 +150,12 @@ export const PROJECTS: Project[] = [
         'Recetario',
       ),
     ],
-    mobile: mobile('assets/meccagym/celular.webp', 'Pantalla de acceso de Mecca Gym vista desde un celular'),
+    mobile: [
+      mobile(
+        'assets/meccagym/celular-ejercicio.webp',
+        'Portal de socios en el celular: ejercicio Sentadilla libre con el músculo trabajado en 3D',
+      ),
+      mobile('assets/meccagym/celular-rutina.webp', 'Portal de socios en el celular: rutina del día con series, repeticiones y peso'),
+    ],
   },
 ]

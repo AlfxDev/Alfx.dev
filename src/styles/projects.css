@@ -373,11 +373,21 @@
 
 .web-shots__mobile {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   right: -3%;
   bottom: 0;
-  width: 21%;
+  width: 22%;
   margin: 0;
+}
+
+/* El segundo celular asoma detrás del primero */
+.web-shots__mobile--1 {
+  z-index: 3;
+  right: 15%;
+  bottom: 4%;
+  width: 20%;
+  rotate: -6deg;
+  filter: brightness(0.6);
 }
 
 .web-shots__mobile .shots__phone {
