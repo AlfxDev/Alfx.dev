@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react'
+import { useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -6,6 +6,9 @@ import { useGSAP } from '@gsap/react'
 import { Sketch } from '../components/Sketch'
 import { PhoneShots } from '../components/PhoneShots'
 import { WebShots } from '../components/WebShots'
+import { Highlighted } from '../components/Highlighted'
+import { useLang } from '../i18n/lang'
+import { useT } from '../i18n/strings'
 import { PROJECTS, type Project } from '../config/projects'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { buildStart, collectSketches, revealSketches, sketchSection } from '../lib/build'
@@ -15,48 +18,46 @@ import '../styles/projects.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-/** "texto **resaltado** texto" → texto con <strong>. */
-function Highlighted({ text }: { text: string }) {
-  return text.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>))
-}
-
 function ProjectCase({ project, index, first }: { project: Project; index: number; first: boolean }) {
   const p = project
+  const lang = useLang()
+  const t = useT()
+  const L = t.sketch
   const titleId = `${p.id}-title`
   return (
     <article className={index % 2 ? 'project project--flip' : 'project'} aria-labelledby={titleId}>
       <div className="projects__head">
         {first && (
-          <Sketch label="sección" step={0}>
-            <h2 className="projects__section">Proyectos</h2>
+          <Sketch label={L.section} step={0}>
+            <h2 className="projects__section">{t.projects.section}</h2>
           </Sketch>
         )}
-        <Sketch label="etiqueta" step={1}>
-          <p className="projects__eyebrow">{p.eyebrow}</p>
+        <Sketch label={L.label} step={1}>
+          <p className="projects__eyebrow">{p.eyebrow[lang]}</p>
         </Sketch>
-        <Sketch label="título" step={2}>
+        <Sketch label={L.title} step={2}>
           <h3 id={titleId} className="projects__title">
             {p.name}
             <span className="projects__dot">.</span>
           </h3>
         </Sketch>
-        <Sketch label="estado" step={3}>
+        <Sketch label={L.status} step={3}>
           <p className="projects__status">
             <span className={p.live ? 'projects__status-dot' : 'projects__status-dot projects__status-dot--off'} />{' '}
-            {p.status}
+            {p.status[lang]}
           </p>
         </Sketch>
-        <Sketch label="párrafo" step={4}>
+        <Sketch label={L.paragraph} step={4}>
           <p className="projects__lead">
-            <Highlighted text={p.lead} />
+            <Highlighted text={p.lead[lang]} />
           </p>
         </Sketch>
         {p.facts && (
-          <Sketch label="datos" step={5}>
+          <Sketch label={L.facts} step={5}>
             <ul className="projects__facts">
               {p.facts.map((f) => (
-                <li key={f.text}>
-                  <f.icon size={16} aria-hidden="true" /> {f.text}
+                <li key={f.text.es}>
+                  <f.icon size={16} aria-hidden="true" /> {f.text[lang]}
                 </li>
               ))}
             </ul>
@@ -65,35 +66,35 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
       </div>
 
       {/* Las capturas aparecen corridas hacia el texto y los agentes las arrastran a su columna. */}
-      <Sketch label="capturas" step={6} className="projects__mock" image carry={index % 2 ? '0.24,0.05,4' : '-0.24,0.05,-4'}>
+      <Sketch label={L.shots} step={6} className="projects__mock" image carry={index % 2 ? '0.24,0.05,4' : '-0.24,0.05,-4'}>
         {p.device === 'phone' ? <PhoneShots shots={p.shots} /> : <WebShots shots={p.shots} mobile={p.mobile} url={p.url} />}
       </Sketch>
 
-      <Sketch label="características" step={7} className="projects__features">
+      <Sketch label={L.features} step={7} className="projects__features">
         <ul>
           {p.features.map((f) => (
-            <li key={f.title}>
+            <li key={f.title.es}>
               <span className="projects__feature-icon">
                 <f.icon size={18} aria-hidden="true" />
               </span>
-              <h4>{f.title}</h4>
-              <p>{f.text}</p>
+              <h4>{f.title[lang]}</h4>
+              <p>{f.text[lang]}</p>
             </li>
           ))}
         </ul>
       </Sketch>
 
       <div className="projects__foot">
-        <Sketch label="stack" step={8}>
-          <ul className="projects__stack" aria-label="Tecnologías">
+        <Sketch label={L.stack} step={8}>
+          <ul className="projects__stack" aria-label={t.projects.stackLabel}>
             {p.stack.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
         </Sketch>
-        <Sketch label="enlace" step={9}>
+        <Sketch label={L.link} step={9}>
           <a className="projects__link" href={p.url} target="_blank" rel="noopener noreferrer">
-            Ver {p.name} <ArrowUpRight size={18} aria-hidden="true" />
+            {t.projects.visit} {p.name} <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </Sketch>
       </div>
@@ -107,6 +108,7 @@ function ProjectCase({ project, index, first }: { project: Project; index: numbe
  */
 export default function Projects() {
   const reduced = useReducedMotion()
+  const t = useT()
   const rootRef = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -195,7 +197,7 @@ export default function Projects() {
   )
 
   return (
-    <section ref={rootRef} id="proyectos" className="projects" aria-label="Proyectos">
+    <section ref={rootRef} id="proyectos" className="projects" aria-label={t.projects.section}>
       {PROJECTS.map((p, i) => (
         <ProjectCase key={p.id} project={p} index={i} first={i === 0} />
       ))}

@@ -200,3 +200,28 @@
     font-size: clamp(2.25rem, 11vw, 3rem);
   }
 }
+
+/* Selector de idioma: ES / EN, el activo resaltado */
+.hero__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 0 0 4px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.hero__lang .is-active {
+  color: var(--fg);
+}
+
+.hero__lang:hover span:not(.is-active) {
+  color: #c9c4cc;
+}
