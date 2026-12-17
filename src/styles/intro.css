@@ -168,3 +168,104 @@
     opacity: 0.35;
   }
 }
+
+/* ---- Pantalla de entrada: elegir con o sin sonido antes de la intro ---- */
+.intro.is-gated .intro__logo {
+  opacity: 0;
+}
+
+.intro__gate {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: auto;
+  animation: gate-in 0.6s ease-out both;
+}
+
+@keyframes gate-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.intro__gate-kicker {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.intro__gate-title {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.intro__gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.intro__gate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 1.35rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.intro__gate-btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.intro__gate-btn--primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.intro__gate-btn--primary:hover {
+  background: #c81e23;
+  border-color: #c81e23;
+}
+
+.intro__gate-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__gate {
+    animation: none;
+  }
+}
+
+.intro__gate-dot {
+  color: var(--accent);
+}

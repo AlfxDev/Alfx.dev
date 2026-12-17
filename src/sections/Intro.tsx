@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { useGSAP } from '@gsap/react'
 import { AgentCursor } from '../components/AgentCursor'
+import { Volume2, VolumeX } from 'lucide-react'
 import { AGENTS } from '../config/agents'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
@@ -21,6 +22,8 @@ const ARROW_BASE_DEG = -135
 
 /**
  * Intro: capa fija sobre la página. Un telón oscuro con el logo y el enjambre de cursores.
+ * Arranca con una pantalla de entrada ("con sonido" / "sin sonido"): ese click es el gesto
+ * que el navegador exige para habilitar el audio, así la intro ya suena desde el principio.
  * Al terminar, el telón se va y los cursores quedan registrados en `swarm`
  * para que el hero los use para construirse.
  */
@@ -30,6 +33,8 @@ export default function Intro() {
   const rootRef = useRef<HTMLDivElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const skippedRef = useRef(false)
+  // Con la intro ya terminada (recarga en caliente) no hay pantalla de entrada.
+  const [started, setStarted] = useState(() => introStore.get())
   const [count] = useState(() =>
     window.matchMedia('(max-width: 640px)').matches ? COUNT_MOBILE : COUNT_DESKTOP,
   )
@@ -44,6 +49,12 @@ export default function Intro() {
       const curtain = root.querySelector('.intro__curtain')
       const logo = root.querySelector('.intro__logo')
       const finish = () => introStore.setDone(true, skippedRef.current)
+
+      // Esperando la pantalla de entrada: los cursores quietos y ocultos.
+      if (!started) {
+        gsap.set(cursors, { autoAlpha: 0 })
+        return unregister
+      }
 
       // Recarga en caliente con la intro ya terminada: nada que animar.
       if (introStore.get()) {
@@ -146,8 +157,14 @@ export default function Intro() {
       tlRef.current = tl
       return unregister
     },
-    { scope: rootRef, dependencies: [reduced, count] },
+    { scope: rootRef, dependencies: [reduced, count, started] },
   )
+
+  /** Pantalla de entrada: el click habilita (o no) el sonido y arranca la intro. */
+  const enter = (withSound: boolean) => {
+    sound.set(withSound)
+    setStarted(true)
+  }
 
   /** "Saltar intro": lleva la animación a su estado final; lo que sigue aparece ya armado. */
   const skip = () => {
@@ -157,7 +174,7 @@ export default function Intro() {
   }
 
   return (
-    <div ref={rootRef} className={introDone ? 'intro is-done' : 'intro'}>
+    <div ref={rootRef} className={introDone ? 'intro is-done' : started ? 'intro' : 'intro is-gated'}>
       <div className="intro__curtain" aria-hidden="true">
         <div className="intro__logo">
           <span className="intro__logo-word">alfx</span>
@@ -171,7 +188,26 @@ export default function Intro() {
         ))}
       </div>
 
-      {!introDone && (
+      {!started && (
+        <div className="intro__gate" role="dialog" aria-labelledby="intro-gate-title">
+          <p className="intro__gate-kicker">Portfolio de Alejandro</p>
+          <h2 id="intro-gate-title" className="intro__gate-title">
+            Este sitio lo arma un equipo de agentes<span className="intro__gate-dot">.</span>
+          </h2>
+          <div className="intro__gate-actions">
+            {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- es la única acción posible en este momento */}
+            <button type="button" className="intro__gate-btn intro__gate-btn--primary" onClick={() => enter(true)} autoFocus>
+              <Volume2 size={18} aria-hidden="true" /> Entrar con sonido
+            </button>
+            <button type="button" className="intro__gate-btn" onClick={() => enter(false)}>
+              <VolumeX size={18} aria-hidden="true" /> Sin sonido
+            </button>
+          </div>
+          <p className="intro__gate-hint">Mejor con auriculares</p>
+        </div>
+      )}
+
+      {started && !introDone && (
         <button type="button" className="intro__skip" onClick={skip}>
           Saltar intro
         </button>
