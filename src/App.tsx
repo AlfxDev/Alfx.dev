@@ -1,6 +1,7 @@
 import Intro from './sections/Intro'
 import Hero from './sections/Hero'
 import Projects from './sections/Projects'
+import Closing from './sections/Closing'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 
@@ -14,6 +15,7 @@ export default function App() {
       <main>
         <Hero />
         <Projects />
+        <Closing />
       </main>
     </>
   )

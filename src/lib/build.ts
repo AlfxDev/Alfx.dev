@@ -32,24 +32,35 @@ function helpersFor(i: number) {
   return n ? [cursors[(i * 2) % n], cursors[(i * 2 + 1) % n]] : []
 }
 
-/** Punto al azar dentro del bloque, siempre dentro de la pantalla. */
-function pointIn(block: HTMLElement) {
-  const r = block.getBoundingClientRect()
-  const clampY = gsap.utils.clamp(40, window.innerHeight - 40)
-  const clampX = gsap.utils.clamp(16, window.innerWidth - 16)
+export interface Point {
+  x: number
+  y: number
+}
+
+/** Mantiene un punto dentro de la pantalla. */
+export function onScreen(p: Point): Point {
   return {
-    x: clampX(r.left + r.width * gsap.utils.random(0.15, 0.85)),
-    y: clampY(r.top + Math.min(r.height, window.innerHeight) * gsap.utils.random(0.25, 0.8)),
+    x: gsap.utils.clamp(16, window.innerWidth - 16, p.x),
+    y: gsap.utils.clamp(40, window.innerHeight - 40, p.y),
   }
 }
 
+/** Punto al azar dentro del bloque, siempre dentro de la pantalla. */
+export function pointIn(block: Element): Point {
+  const r = block.getBoundingClientRect()
+  return onScreen({
+    x: r.left + r.width * gsap.utils.random(0.15, 0.85),
+    y: r.top + Math.min(r.height, window.innerHeight) * gsap.utils.random(0.25, 0.8),
+  })
+}
+
 /**
- * Vuelo de un cursor hasta un bloque, dentro de una timeline.
+ * Vuelo de un cursor hasta un punto, dentro de una timeline.
  * El destino se calcula recién al arrancar (la página pudo moverse con el scroll):
  * en ese momento se arma un tween de MotionPath en pausa y la timeline lo avanza.
  * Si mientras tanto alguien cortó los movimientos (swarm.stop), el vuelo se detiene.
  */
-function addFlight(tl: gsap.core.Timeline, cursor: HTMLElement, block: HTMLElement, at: number) {
+export function addFlight(tl: gsap.core.Timeline, cursor: HTMLElement, getTarget: () => Point, at: number) {
   const proxy = { t: 0 }
   let path: gsap.core.Tween | null = null
   let epoch = -1
@@ -61,7 +72,7 @@ function addFlight(tl: gsap.core.Timeline, cursor: HTMLElement, block: HTMLEleme
       ease: 'power2.inOut',
       onStart: () => {
         epoch = swarm.epoch
-        const target = pointIn(block)
+        const target = getTarget()
         const via = { x: target.x + gsap.utils.random(-140, 140), y: target.y + gsap.utils.random(-120, 120) }
         path?.kill()
         path = gsap.to(cursor, { motionPath: { path: [via, target], curviness: 1.2 }, duration: 1, ease: 'none', paused: true })
@@ -96,7 +107,7 @@ export function buildTimeline(blocks: HTMLElement[]) {
   blocks.forEach((block, i) => {
     const at = 0.5 + i * 0.24
     const helpers = helpersFor(i)
-    helpers.forEach((c, k) => addFlight(tl, c, block, at + k * 0.06))
+    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06))
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }
@@ -117,7 +128,7 @@ export function markTimeline(blocks: HTMLElement[]) {
     const box = block.querySelector('.sketch__box')
     const at = i * 0.22
     const helpers = helpersFor(i)
-    helpers.forEach((c, k) => addFlight(tl, c, block, at + k * 0.06))
+    helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.06))
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }

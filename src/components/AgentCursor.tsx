@@ -28,7 +28,7 @@ export function AgentCursor({ agent }: { agent: Agent }) {
 }
 
 /** Carita de 14 px dibujada con el color de texto del agente. */
-function AgentFace({ face }: { face: Face }) {
+export function AgentFace({ face }: { face: Face }) {
   const eyes =
     face === 'wink' ? (
       <>
