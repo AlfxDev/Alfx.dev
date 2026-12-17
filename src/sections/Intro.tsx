@@ -7,6 +7,7 @@ import { AGENTS } from '../config/agents'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
+import { sound } from '../lib/sound'
 import '../styles/intro.css'
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin)
@@ -116,6 +117,7 @@ export default function Intro() {
           at,
         )
         tl.to(arrows[i], { rotation: aimDeg(a), duration: 0.5, ease: 'power2.out' }, at + dur - 0.5)
+        if (i % 3 === 0) tl.call(sound.whoosh, [], at + 0.2)
       })
 
       // 2) Se juntan alrededor del centro y hacen "click" a la vez: aparece el logo.
@@ -132,9 +134,11 @@ export default function Intro() {
       )
       tl.to(cursors, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' })
       tl.to(logo, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2.2)' }, '<')
+      tl.call(sound.logo, [], '<')
 
       // 3) Se dispersan y el telón se abre: empieza la obra.
       tl.to(cursors, { x: randX, y: randY, duration: 0.9, ease: 'power3.out', stagger: 0.02 }, '+=0.35')
+      tl.call(sound.whoosh, [], '<')
       tl.to(arrows, { rotation: () => gsap.utils.random(-14, 14), duration: 0.6, ease: 'power2.out' }, '<')
       tl.to(logo, { opacity: 0, scale: 0.85, duration: 0.4, ease: 'power2.in' }, '<0.2')
       tl.to(curtain, { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' }, '<0.2')
@@ -148,6 +152,7 @@ export default function Intro() {
   /** "Saltar intro": lleva la animación a su estado final; lo que sigue aparece ya armado. */
   const skip = () => {
     skippedRef.current = true
+    sound.hush(400) // saltar dispara todo junto: que no suene
     tlRef.current?.progress(1)
   }
 

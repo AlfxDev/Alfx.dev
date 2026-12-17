@@ -1,6 +1,7 @@
 import { gsap } from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { swarm } from './swarm'
+import { sound } from './sound'
 
 gsap.registerPlugin(MotionPathPlugin)
 
@@ -79,6 +80,7 @@ export function addFlight(
       onStart: () => {
         epoch = swarm.epoch
         swarm.work(cursor, action)
+        sound.whoosh()
         const target = getTarget()
         const via = { x: target.x + gsap.utils.random(-140, 140), y: target.y + gsap.utils.random(-120, 120) }
         path?.kill()
@@ -130,11 +132,13 @@ function addCarry(
   helpers.forEach((c, k) => addFlight(tl, c, () => pointIn(block), at + k * 0.05, `moviendo ${label}`))
   const grab = at + 0.55
   if (helpers.length) tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, grab)
+  tl.call(sound.grab, [], grab)
   tl.call(() => block.classList.add('is-carried'), [], grab + 0.1)
   tl.to(block, { x: 0, y: 0, rotate: 0, duration: 1, ease: 'power2.inOut' }, grab + 0.15)
   if (helpers.length) {
     tl.to(helpers, { x: `-=${from.x}`, y: `-=${from.y}`, duration: 1, ease: 'power2.inOut' }, grab + 0.15)
   }
+  tl.call(sound.drop, [], grab + 1.12)
   tl.call(() => block.classList.remove('is-carried'), [], grab + 1.2)
   helpers.forEach((c) => tl.call(() => swarm.done(c), [], grab + 1.25))
   return grab + 1.3 - at
@@ -170,6 +174,8 @@ export function buildTimeline(blocks: HTMLElement[]) {
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }
+    tl.call(sound.click, [], at + 0.52)
+    tl.call(sound.pop, [], at + 0.6)
     tl.to(boxes[i], { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, at + 0.6)
     tl.fromTo(contents[i], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, at + 0.6)
     const from = carries[i]
@@ -196,6 +202,7 @@ export function markTimeline(blocks: HTMLElement[]) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }
     tl.call(() => block.classList.add('is-marking'), [], at + 0.55)
+    tl.call(sound.mark, [], at + 0.55)
     tl.fromTo(
       box,
       { autoAlpha: 0, scale: 1.04 },

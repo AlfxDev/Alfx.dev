@@ -99,7 +99,7 @@
 .hero__corner {
   position: absolute;
   z-index: 2;
-  bottom: clamp(28px, 7svh, 72px);
+  bottom: clamp(84px, 11svh, 112px); /* deja libre el botón de sonido de abajo */
 }
 
 .hero__corner--left {
@@ -175,11 +175,12 @@
 
   .hero__corner--left {
     right: var(--gutter);
-    bottom: calc(clamp(28px, 7svh, 72px) + 56px);
+    bottom: calc(clamp(72px, 10svh, 96px) + 56px);
   }
 
   .hero__corner--right {
     left: var(--gutter);
+    bottom: clamp(72px, 10svh, 96px);
   }
 
   .hero__where {

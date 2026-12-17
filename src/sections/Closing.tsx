@@ -11,6 +11,7 @@ import { AGENTS } from '../config/agents'
 import { contacts } from '../config/contacts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { swarm } from '../lib/swarm'
+import { sound } from '../lib/sound'
 import { addFlight, collectSketches, onScreen, revealSketches, sketchSection } from '../lib/build'
 import '../styles/sketch.css'
 import '../styles/closing.css'
@@ -24,6 +25,7 @@ const YEAR = new Date().getFullYear()
 /** Un "click" de todos los cursores a la vez. */
 function addClick(tl: gsap.core.Timeline, cursors: HTMLElement[], at: number) {
   if (cursors.length) tl.to(cursors, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at)
+  tl.call(sound.click, [], at)
 }
 
 /** Escribe el texto de `el` letra por letra. */
@@ -38,7 +40,11 @@ function addTyping(tl: gsap.core.Timeline, el: Element, at: number, perChar = 0.
       duration: full.length * perChar,
       ease: 'none',
       onUpdate: () => {
-        el.textContent = full.slice(0, Math.round(proxy.n))
+        const text = full.slice(0, Math.round(proxy.n))
+        if (text !== el.textContent) {
+          el.textContent = text
+          sound.key()
+        }
       },
     },
     at,
@@ -82,10 +88,12 @@ function deployTimeline(terminal: HTMLElement) {
     if (cmd) addTyping(tl, cmd, at)
     tl.fromTo(dots, { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left center', duration: 0.35, ease: 'none' }, at + 0.3)
     tl.fromTo(ok, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.25, ease: 'back.out(2)' }, at + 0.65)
+    tl.call(sound.ok, [], at + 0.65)
   })
 
   const end = 0.7 + lines.length * 0.75 + 0.1
   tl.fromTo(done, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, end)
+  tl.call(sound.success, [], end)
   addClick(tl, cursors, end)
   return tl
 }
@@ -98,6 +106,7 @@ function creditsTimeline(credits: HTMLElement) {
   const tl = gsap.timeline()
   tl.fromTo(chips, { autoAlpha: 0, y: 8, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.8)', stagger: 0.06 })
   chips.forEach((chip, i) => {
+    tl.call(() => sound.blip(i), [], i * 0.06)
     const c = cursors[i]
     if (c) {
       addFlight(
