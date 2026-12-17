@@ -2,6 +2,7 @@
   --gutter: clamp(16px, 4vw, 56px);
   position: relative;
   padding: clamp(80px, 14vh, 160px) var(--gutter);
+  overflow-x: clip; /* las capturas inclinadas no generan scroll horizontal */
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -156,234 +157,75 @@
   justify-self: center;
 }
 
-.projects__mock-note {
-  margin: 14px 0 0;
+/* ---- Capturas en marcos de celular ---- */
+.shots {
+  --w: min(270px, 62vw);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) * 1.9);
+  max-width: 100%;
+  padding-block: 12px;
+}
+
+.shots__item {
+  grid-area: 1 / 1;
+  margin: 0;
+  width: var(--w);
+}
+
+.shots__item--0 {
+  z-index: 2;
+}
+
+/* Las secundarias asoman detrás, inclinadas */
+.shots__item--1,
+.shots__item--2 {
+  z-index: 1;
+  width: calc(var(--w) * 0.86);
+  filter: brightness(0.62);
+}
+
+.shots__item--1 {
+  translate: -46% 4%;
+  rotate: -7deg;
+}
+
+.shots__item--2 {
+  translate: 46% 4%;
+  rotate: 7deg;
+}
+
+.shots__phone {
+  padding: 8px;
+  background: #1a1a1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 36px;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.shots__item--0 .shots__phone {
+  box-shadow: 0 40px 90px -30px rgba(229, 38, 43, 0.4);
+}
+
+.shots__phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+}
+
+.shots__item figcaption {
+  margin-top: 12px;
   font-size: 0.75rem;
   text-align: center;
   color: var(--muted);
 }
 
-/* ---- Celular ilustrado ---- */
-.phone {
-  width: min(300px, 78vw);
-  aspect-ratio: 300 / 620;
-  padding: 10px;
-  background: #1a1a1f;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 44px;
-  box-shadow: 0 40px 80px -30px rgba(229, 38, 43, 0.35);
-}
-
-.phone__screen {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  padding: 10px 14px 12px;
-  overflow: hidden;
-  color: #17171b;
-  background: #f6f4f1;
-  border-radius: 34px;
-  font-size: 12px;
-}
-
-.phone__status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.phone__notch {
-  width: 72px;
-  height: 20px;
-  background: #1a1a1f;
-  border-radius: 999px;
-}
-
-.phone__battery {
-  width: 20px;
-  height: 10px;
-  border: 1.5px solid #17171b;
-  border-radius: 3px;
-}
-
-.phone__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.phone__app {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.phone__place {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  margin: 0;
-  font-size: 11px;
-  color: #6c6870;
-}
-
-.phone__place svg {
-  color: var(--accent);
-}
-
-.phone__avatar {
-  width: 30px;
-  height: 30px;
-  background: #e4e0db;
-  border-radius: 50%;
-}
-
-.phone__search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  font-size: 11px;
-  color: #8b8790;
-  background: #fff;
-  border-radius: 12px;
-}
-
-.phone__chips {
-  display: flex;
-  gap: 6px;
-  overflow: hidden;
-}
-
-.phone__chips span {
-  flex: none;
-  padding: 5px 10px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: #fff;
-  border-radius: 999px;
-}
-
-.phone__chips .is-active {
-  color: #fff;
-  background: var(--accent);
-}
-
-.phone__map {
-  position: relative;
-  flex: 1;
-  min-height: 110px;
-  overflow: hidden;
-  background: #e6efe4;
-  border-radius: 16px;
-}
-
-.phone__road {
-  position: absolute;
-  background: #fff;
-}
-
-.phone__road--h {
-  left: 0;
-  right: 0;
-  top: 48%;
-  height: 8px;
-}
-
-.phone__road--v {
-  top: 0;
-  bottom: 0;
-  left: 44%;
-  width: 8px;
-}
-
-.phone__road--d {
-  left: -10%;
-  width: 130%;
-  top: 20%;
-  height: 5px;
-  rotate: 24deg;
-}
-
-.phone__pin {
-  position: absolute;
-  translate: -50% -100%;
-  color: var(--accent);
-}
-
-.phone__pin svg {
-  width: 20px;
-  height: 20px;
-}
-
-.phone__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.phone__row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  background: #fff;
-  border-radius: 12px;
-}
-
-.phone__thumb {
-  width: 36px;
-  height: 36px;
-  background: #ece8e3;
-  border-radius: 9px;
-}
-
-.phone__lines {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.phone__lines span {
-  height: 7px;
-  background: #e4e0db;
-  border-radius: 4px;
-}
-
-.phone__lines span:first-child {
-  width: 70%;
-  background: #cfcac4;
-}
-
-.phone__lines span:last-child {
-  width: 45%;
-}
-
-.phone__qr {
-  color: #17171b;
-}
-
-.phone__tabs {
-  display: flex;
-  justify-content: space-around;
-  padding-top: 8px;
-  border-top: 1px solid #e4e0db;
-}
-
-.phone__tabs span {
-  width: 18px;
-  height: 18px;
-  background: #d8d3cd;
-  border-radius: 6px;
-}
-
-.phone__tabs .is-active {
-  background: var(--accent);
+/* Solo la principal lleva leyenda visible; las de atrás tapadas no. */
+.shots__item--1 figcaption,
+.shots__item--2 figcaption {
+  visibility: hidden;
 }
 
 /* Tablet y celular: una columna, la maqueta después del encabezado */

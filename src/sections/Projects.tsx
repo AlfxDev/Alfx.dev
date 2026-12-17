@@ -3,8 +3,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Sketch } from '../components/Sketch'
-import { PhoneMockup } from '../components/PhoneMockup'
-import { contacts } from '../config/contacts'
+import { PhoneShots } from '../components/PhoneShots'
+import { unidasMarket } from '../config/projects'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { swarm } from '../lib/swarm'
 import { buildTimeline, collectSketches, revealSketches } from '../lib/build'
@@ -18,7 +18,7 @@ const FEATURES = [
   { title: 'Códigos QR', text: 'Generación y escaneo por producto y por tienda.' },
   { title: 'Tiempo real', text: 'Notificaciones dentro de la app con Supabase Realtime.' },
   { title: 'Reseñas', text: 'Sistema de reseñas con control de privacidad.' },
-  { title: 'Estadísticas', text: 'Visitas y seguidores de cada tienda.' },
+  { title: 'Panel del vendedor', text: 'Productos, visitas, contactos por WhatsApp y seguidores.' },
   { title: 'Seguridad', text: 'Row-Level Security en todas las tablas.' },
 ]
 
@@ -96,9 +96,8 @@ export default function Projects() {
           </Sketch>
         </div>
 
-        <Sketch label="maqueta app" step={4} className="projects__mock" image>
-          <PhoneMockup />
-          <p className="projects__mock-note">Maqueta ilustrativa · capturas reales próximamente</p>
+        <Sketch label="capturas" step={4} className="projects__mock" image>
+          <PhoneShots shots={unidasMarket.shots} />
         </Sketch>
 
         <Sketch label="características" step={5} className="projects__features">
@@ -121,8 +120,8 @@ export default function Projects() {
             </ul>
           </Sketch>
           <Sketch label="enlace" step={7}>
-            <a className="projects__link" href={contacts.github} target="_blank" rel="noopener noreferrer">
-              Seguí el avance en GitHub <span aria-hidden="true">→</span>
+            <a className="projects__link" href={unidasMarket.url} target="_blank" rel="noopener noreferrer">
+              Ver Unidas Market <span aria-hidden="true">→</span>
             </a>
           </Sketch>
         </div>
