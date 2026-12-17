@@ -44,3 +44,10 @@
   border-radius: 2px;
   white-space: nowrap;
 }
+
+/* Marcado sobre contenido ya armado: solo el recuadro de selección, sin relleno. */
+.sketch.is-marking .sketch__box {
+  background: transparent;
+  border-color: #3ad0ff;
+  box-shadow: 0 0 0 1px rgba(58, 208, 255, 0.25);
+}

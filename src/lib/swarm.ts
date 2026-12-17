@@ -9,6 +9,8 @@ let cursors: HTMLElement[] = []
 let arrows: SVGElement[] = []
 /** Construcciones en curso que tienen los cursores prestados. */
 let busy = 0
+/** Sube cada vez que se cortan los movimientos: los vuelos viejos lo comparan y se detienen. */
+let epoch = 0
 
 export const swarm = {
   get cursors() {
@@ -16,6 +18,9 @@ export const swarm = {
   },
   get arrows() {
     return arrows
+  },
+  get epoch() {
+    return epoch
   },
   register(c: HTMLElement[], a: SVGElement[]) {
     cursors = c
@@ -41,6 +46,7 @@ export const swarm = {
   },
   /** Corta cualquier movimiento en curso de los cursores. */
   stop() {
+    epoch++
     gsap.killTweensOf(cursors)
     gsap.killTweensOf(arrows)
   },

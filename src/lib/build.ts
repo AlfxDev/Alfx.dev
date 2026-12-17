@@ -25,56 +25,78 @@ export function revealSketches(blocks: HTMLElement[], fade = false) {
   return gsap.set(contents, { autoAlpha: 1 })
 }
 
+/** Dos cursores por bloque, rotando por el enjambre. */
+function helpersFor(i: number) {
+  const cursors = swarm.cursors
+  const n = cursors.length
+  return n ? [cursors[(i * 2) % n], cursors[(i * 2 + 1) % n]] : []
+}
+
+/** Punto al azar dentro del bloque, siempre dentro de la pantalla. */
+function pointIn(block: HTMLElement) {
+  const r = block.getBoundingClientRect()
+  const clampY = gsap.utils.clamp(40, window.innerHeight - 40)
+  const clampX = gsap.utils.clamp(16, window.innerWidth - 16)
+  return {
+    x: clampX(r.left + r.width * gsap.utils.random(0.15, 0.85)),
+    y: clampY(r.top + Math.min(r.height, window.innerHeight) * gsap.utils.random(0.25, 0.8)),
+  }
+}
+
 /**
- * Timeline de "construcción": se dibujan los bocetos y dos cursores del enjambre visitan
- * cada bloque; con su "click" el boceto se cambia por el contenido real.
- * El destino de cada cursor se calcula recién cuando arranca su vuelo, así sigue
- * siendo correcto aunque la página se haya movido con el scroll.
+ * Vuelo de un cursor hasta un bloque, dentro de una timeline.
+ * El destino se calcula recién al arrancar (la página pudo moverse con el scroll):
+ * en ese momento se arma un tween de MotionPath en pausa y la timeline lo avanza.
+ * Si mientras tanto alguien cortó los movimientos (swarm.stop), el vuelo se detiene.
+ */
+function addFlight(tl: gsap.core.Timeline, cursor: HTMLElement, block: HTMLElement, at: number) {
+  const proxy = { t: 0 }
+  let path: gsap.core.Tween | null = null
+  let epoch = -1
+  tl.to(
+    proxy,
+    {
+      t: 1,
+      duration: 0.5,
+      ease: 'power2.inOut',
+      onStart: () => {
+        epoch = swarm.epoch
+        const target = pointIn(block)
+        const via = { x: target.x + gsap.utils.random(-140, 140), y: target.y + gsap.utils.random(-120, 120) }
+        path?.kill()
+        path = gsap.to(cursor, { motionPath: { path: [via, target], curviness: 1.2 }, duration: 1, ease: 'none', paused: true })
+      },
+      onUpdate: () => {
+        if (path && epoch === swarm.epoch) path.progress(proxy.t)
+      },
+      onComplete: () => {
+        path?.kill()
+        path = null
+      },
+    },
+    at,
+  )
+}
+
+/**
+ * Construcción: se dibujan los bocetos y dos agentes visitan cada bloque;
+ * con su "click" el boceto se cambia por el contenido real.
  */
 export function buildTimeline(blocks: HTMLElement[]) {
   const boxes = blocks.map((b) => b.querySelector('.sketch__box'))
   const contents = blocks.map((b) => b.querySelector('.sketch__content'))
-  const cursors = swarm.cursors
-  const n = cursors.length
   const tl = gsap.timeline()
 
-  // 1) Se dibujan los bocetos.
   tl.fromTo(
     boxes,
     { autoAlpha: 0, scaleX: 0 },
     { autoAlpha: 1, scaleX: 1, transformOrigin: 'left center', duration: 0.4, ease: 'power2.out', stagger: 0.07 },
   )
 
-  // 2) Cada bloque: vuelan dos agentes, "click", y aparece el contenido.
   blocks.forEach((block, i) => {
     const at = 0.5 + i * 0.24
-    const helpers = n ? [cursors[(i * 2) % n], cursors[(i * 2 + 1) % n]] : []
-
-    helpers.forEach((c, k) => {
-      tl.to(
-        c,
-        {
-          // Valor función: GSAP lo evalúa al arrancar el vuelo (los tipos no lo contemplan).
-          motionPath: (() => {
-            const r = block.getBoundingClientRect()
-            // Nunca fuera de pantalla, aunque el bloque todavía no se vea entero.
-            const clampY = gsap.utils.clamp(40, window.innerHeight - 40)
-            const target = {
-              x: r.left + r.width * gsap.utils.random(0.15, 0.85),
-              y: clampY(r.top + Math.min(r.height, window.innerHeight) * gsap.utils.random(0.25, 0.8)),
-            }
-            const via = {
-              x: target.x + gsap.utils.random(-140, 140),
-              y: target.y + gsap.utils.random(-120, 120),
-            }
-            return { path: [via, target], curviness: 1.2 }
-          }) as unknown as gsap.TweenVars['motionPath'],
-          duration: 0.5,
-          ease: 'power2.inOut',
-        },
-        at + k * 0.06,
-      )
-    })
+    const helpers = helpersFor(i)
+    helpers.forEach((c, k) => addFlight(tl, c, block, at + k * 0.06))
     if (helpers.length) {
       tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
     }
@@ -83,4 +105,65 @@ export function buildTimeline(blocks: HTMLElement[]) {
   })
 
   return tl
+}
+
+/**
+ * Marcado: con el contenido ya armado, los agentes vuelven a recorrer cada bloque
+ * y lo señalan un momento con el recuadro de selección y su etiqueta, como en Figma.
+ */
+export function markTimeline(blocks: HTMLElement[]) {
+  const tl = gsap.timeline()
+  blocks.forEach((block, i) => {
+    const box = block.querySelector('.sketch__box')
+    const at = i * 0.22
+    const helpers = helpersFor(i)
+    helpers.forEach((c, k) => addFlight(tl, c, block, at + k * 0.06))
+    if (helpers.length) {
+      tl.to(helpers, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + 0.52)
+    }
+    tl.call(() => block.classList.add('is-marking'), [], at + 0.55)
+    tl.fromTo(
+      box,
+      { autoAlpha: 0, scale: 1.04 },
+      { autoAlpha: 1, scale: 1, transformOrigin: 'center center', duration: 0.25, ease: 'power2.out' },
+      at + 0.55,
+    )
+    tl.to(box, { autoAlpha: 0, duration: 0.35, ease: 'power1.in' }, at + 1.5)
+    tl.call(() => block.classList.remove('is-marking'), [], at + 1.9)
+  })
+  return tl
+}
+
+/**
+ * Controla una tanda de bloques: la primera vez que entra en pantalla se construye,
+ * y cada vez que vuelve a entrar los agentes la marcan. No se repite si acaba de correr.
+ */
+export function sketchSection(blocks: HTMLElement[], built = false) {
+  let running: gsap.core.Timeline | null = null
+  let lastEnd = -Infinity
+  const COOLDOWN = 4000
+
+  return {
+    run(onDone?: () => void) {
+      if (!blocks.length || running || !swarm.cursors.length) return
+      if (built && performance.now() - lastEnd < COOLDOWN) return
+      swarm.begin()
+      const tl = built ? markTimeline(blocks) : buildTimeline(blocks)
+      built = true
+      running = tl
+      tl.eventCallback('onComplete', () => {
+        running = null
+        lastEnd = performance.now()
+        swarm.end()
+        onDone?.()
+      })
+    },
+    /** Al desmontar: corta lo que esté corriendo y devuelve los cursores. */
+    kill() {
+      if (!running) return
+      running.kill()
+      running = null
+      swarm.end()
+    },
+  }
 }

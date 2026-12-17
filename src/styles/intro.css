@@ -57,16 +57,31 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
 
-.agent-cursor__label {
+/* Globito del mini agente: carita + nombre, del color del agente */
+.agent-cursor__bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 14px;
-  padding: 1px 6px;
+  padding: 2px 7px 2px 3px;
+  color: var(--agent-ink);
+  background: var(--agent);
+  border-radius: 999px 999px 999px 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.agent-face {
+  flex: none;
+  padding: 1px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+
+.agent-cursor__name {
   font-size: 10px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.02em;
-  color: #fff;
-  background: var(--accent);
-  border-radius: 4px;
+  font-weight: 700;
+  line-height: 14px;
   white-space: nowrap;
 }
 
@@ -91,8 +106,13 @@
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+/* En celular, solo la carita: el nombre satura la pantalla */
 @media (max-width: 640px) {
-  .agent-cursor__label {
+  .agent-cursor__name {
     display: none;
+  }
+
+  .agent-cursor__bubble {
+    padding: 2px;
   }
 }

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Sketch } from '../components/Sketch'
 import { contacts } from '../config/contacts'
@@ -7,11 +8,11 @@ import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
 import { scroll } from '../lib/scroll'
-import { buildTimeline, getSketches, revealSketches } from '../lib/build'
+import { getSketches, revealSketches, sketchSection } from '../lib/build'
 import '../styles/sketch.css'
 import '../styles/hero.css'
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 /**
  * Hero en "modo boceto": al terminar la intro se dibujan los wireframes y los cursores
@@ -35,20 +36,30 @@ export default function Hero() {
         return
       }
 
-      // Intro saltada: todo armado al instante y los cursores a deambular.
-      if (introStore.wasSkipped()) {
+      const skipped = introStore.wasSkipped()
+      const section = sketchSection(blocks, skipped)
+      if (skipped) {
+        // Intro saltada: todo armado al instante y los cursores a deambular.
         revealSketches(blocks)
         scroll.unlock()
         swarm.wander()
-        return () => swarm.stop()
+      } else {
+        // Primera vez: construcción; el scroll se libera al terminar.
+        section.run(() => scroll.unlock())
       }
 
-      swarm.begin()
-      buildTimeline(blocks).eventCallback('onComplete', () => {
-        scroll.unlock()
-        swarm.end()
+      // Al volver a subir al hero, los agentes lo marcan de nuevo.
+      ScrollTrigger.create({
+        trigger: root,
+        start: 'top top',
+        end: 'bottom 35%',
+        onEnterBack: () => section.run(),
       })
-      return () => swarm.stop()
+
+      return () => {
+        section.kill()
+        swarm.stop()
+      }
     },
     { scope: rootRef, dependencies: [introDone, reduced] },
   )

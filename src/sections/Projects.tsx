@@ -6,8 +6,7 @@ import { Sketch } from '../components/Sketch'
 import { PhoneShots } from '../components/PhoneShots'
 import { unidasMarket } from '../config/projects'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { swarm } from '../lib/swarm'
-import { buildTimeline, collectSketches, revealSketches } from '../lib/build'
+import { collectSketches, revealSketches, sketchSection } from '../lib/build'
 import '../styles/sketch.css'
 import '../styles/projects.css'
 
@@ -43,30 +42,31 @@ export default function Projects() {
         [q('.projects__features'), q('.projects__foot')],
       ]
 
+      const sections: ReturnType<typeof sketchSection>[] = []
       groups.forEach((group) => {
         const blocks = collectSketches(group)
         const trigger = group[0]
         if (!blocks.length || !trigger) return
-        const start = 'top 75%'
 
         // Movimiento reducido: aparece con un fade al llegar.
         if (reduced) {
-          ScrollTrigger.create({ trigger, start, once: true, onEnter: () => revealSketches(blocks, true) })
+          ScrollTrigger.create({ trigger, start: 'top 75%', once: true, onEnter: () => revealSketches(blocks, true) })
           return
         }
 
-        const tl = buildTimeline(blocks).pause()
-        tl.eventCallback('onComplete', () => swarm.end())
+        // Primera entrada: se construye. Cada nueva entrada (bajando o subiendo): los agentes la marcan.
+        const section = sketchSection(blocks)
+        sections.push(section)
         ScrollTrigger.create({
           trigger,
-          start,
-          once: true,
-          onEnter: () => {
-            swarm.begin()
-            tl.play()
-          },
+          start: 'top 75%',
+          end: 'bottom 25%',
+          onEnter: () => section.run(),
+          onEnterBack: () => section.run(),
         })
       })
+
+      return () => sections.forEach((s) => s.kill())
     },
     { scope: rootRef, dependencies: [reduced] },
   )

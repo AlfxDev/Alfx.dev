@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { useGSAP } from '@gsap/react'
 import { AgentCursor } from '../components/AgentCursor'
+import { AGENTS } from '../config/agents'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { introStore, useIntroDone } from '../hooks/useIntroStore'
 import { swarm } from '../lib/swarm'
@@ -13,8 +14,6 @@ gsap.registerPlugin(useGSAP, MotionPathPlugin)
 /** Menos cursores en pantallas chicas: rinde mejor y no satura. */
 const COUNT_DESKTOP = 14
 const COUNT_MOBILE = 8
-/** Algunos agentes llevan etiqueta con su rol. */
-const LABELS = ['diseño', 'código', 'datos', 'deploy']
 
 /** La flecha del SVG apunta hacia arriba a la izquierda (-135°). */
 const ARROW_BASE_DEG = -135
@@ -146,8 +145,8 @@ export default function Intro() {
       </div>
 
       <div className="intro__swarm">
-        {Array.from({ length: count }, (_, i) => (
-          <AgentCursor key={i} label={i % 3 === 0 ? LABELS[(i / 3) % LABELS.length] : undefined} />
+        {AGENTS.slice(0, count).map((agent) => (
+          <AgentCursor key={agent.name} agent={agent} />
         ))}
       </div>
 
