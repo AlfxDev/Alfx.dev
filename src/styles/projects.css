@@ -6,7 +6,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.projects__inner {
+.project {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -17,6 +17,46 @@
   row-gap: 48px;
   max-width: 1240px;
   margin: 0 auto;
+}
+
+.project + .project {
+  margin-top: clamp(120px, 18vh, 200px);
+  padding-top: clamp(80px, 12vh, 140px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Proyectos pares: capturas a la izquierda */
+.project--flip {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'mock head'
+    'mock features'
+    'mock foot';
+}
+
+.projects__section {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.projects__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.projects__facts li::before {
+  content: '— ';
+  color: var(--accent);
 }
 
 .projects__head {
@@ -100,7 +140,7 @@
   background: var(--bg);
 }
 
-.projects__features h3 {
+.projects__features h4 {
   margin: 0 0 4px;
   font-size: 1rem;
   font-weight: 700;
@@ -228,9 +268,95 @@
   visibility: hidden;
 }
 
+/* ---- Capturas de una web: navegador + celular encima ---- */
+.web-shots {
+  --w: min(600px, 86vw);
+  position: relative;
+  width: var(--w);
+  max-width: 100%;
+  padding: 12px 0 28px;
+}
+
+.web-shots--empty {
+  aspect-ratio: 16 / 11;
+}
+
+.web-shots__desk {
+  margin: 0;
+}
+
+.web-shots__window {
+  overflow: hidden;
+  background: #1a1a1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 40px 90px -30px rgba(229, 38, 43, 0.35);
+}
+
+.web-shots__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.web-shots__bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.web-shots__bar span {
+  flex: 1;
+  margin-left: 10px;
+  padding: 3px 10px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+}
+
+.web-shots__window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.web-shots__desk figcaption {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.web-shots__mobile {
+  position: absolute;
+  right: -4%;
+  bottom: 0;
+  width: 26%;
+  margin: 0;
+}
+
+.web-shots__mobile .shots__phone {
+  padding: 5px;
+  border-radius: 22px;
+}
+
+.web-shots__mobile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+}
+
 /* Tablet y celular: una columna, la maqueta después del encabezado */
 @media (max-width: 899px) {
-  .projects__inner {
+  .project,
+  .project--flip {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
@@ -239,4 +365,9 @@
       'foot';
     row-gap: 40px;
   }
+}
+
+.projects__status-dot--off {
+  background: #f5b74a;
+  box-shadow: 0 0 0 3px rgba(245, 183, 74, 0.18);
 }
