@@ -150,7 +150,46 @@ export default function Projects() {
         })
       })
 
-      return () => sections.forEach((s) => s.kill())
+      // Inclinación 3D de las capturas siguiendo el mouse, con un reflejo de luz encima.
+      // Solo con mouse y sin movimiento reducido.
+      const cleanups: (() => void)[] = []
+      if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        root.querySelectorAll<HTMLElement>('.projects__mock').forEach((mock) => {
+          const stage = mock.querySelector<HTMLElement>('.shots, .web-shots')
+          if (!stage) return
+          gsap.set(stage, { transformPerspective: 1100 })
+          const rotX = gsap.quickTo(stage, 'rotationX', { duration: 0.6, ease: 'power3.out' })
+          const rotY = gsap.quickTo(stage, 'rotationY', { duration: 0.6, ease: 'power3.out' })
+          const MAX = 7
+          const onMove = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return
+            const r = mock.getBoundingClientRect()
+            const px = (e.clientX - r.left) / r.width // 0 a 1
+            const py = (e.clientY - r.top) / r.height
+            rotY((px - 0.5) * 2 * MAX)
+            rotX(-(py - 0.5) * 2 * MAX)
+            stage.style.setProperty('--gx', `${px * 100}%`)
+            stage.style.setProperty('--gy', `${py * 100}%`)
+            stage.classList.add('is-tilting')
+          }
+          const onLeave = () => {
+            rotX(0)
+            rotY(0)
+            stage.classList.remove('is-tilting')
+          }
+          mock.addEventListener('pointermove', onMove)
+          mock.addEventListener('pointerleave', onLeave)
+          cleanups.push(() => {
+            mock.removeEventListener('pointermove', onMove)
+            mock.removeEventListener('pointerleave', onLeave)
+          })
+        })
+      }
+
+      return () => {
+        sections.forEach((s) => s.kill())
+        cleanups.forEach((fn) => fn())
+      }
     },
     { scope: rootRef, dependencies: [reduced] },
   )
