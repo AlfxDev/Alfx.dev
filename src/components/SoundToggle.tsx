@@ -74,12 +74,16 @@ export function SoundToggle() {
       const from = (e.relatedTarget as Element | null)?.closest('a, button')
       if (el && el !== from) sound.hover()
     }
-    window.addEventListener('pointerdown', wake, { once: true })
-    window.addEventListener('keydown', wake, { once: true })
+    // En cada gesto (no solo el primero): en iPhone el audio queda congelado al volver
+    // de otra app y solo un toque lo reanuda.
+    window.addEventListener('pointerdown', wake)
+    window.addEventListener('keydown', wake)
+    window.addEventListener('touchend', wake)
     document.addEventListener('pointerover', hover)
     return () => {
       window.removeEventListener('pointerdown', wake)
       window.removeEventListener('keydown', wake)
+      window.removeEventListener('touchend', wake)
       document.removeEventListener('pointerover', hover)
     }
   }, [])

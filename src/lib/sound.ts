@@ -23,8 +23,56 @@ function readPreference() {
   }
 }
 
+/**
+ * iPhone: con el interruptor de silencio activado, Safari calla todo lo que suena por Web Audio.
+ * Un audio mudo en bucle (y, donde existe, `navigator.audioSession`) le indica que la página
+ * reproduce sonido como un video, y entonces Web Audio suena igual. Se arranca desde un gesto.
+ */
+let silentKeeper: HTMLAudioElement | null = null
+
+function silentWavUrl() {
+  // WAV PCM de 16 bits, mono, 8 kHz, medio segundo de silencio.
+  const samples = 4000
+  const buffer = new ArrayBuffer(44 + samples * 2)
+  const v = new DataView(buffer)
+  const str = (o: number, t: string) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)))
+  str(0, 'RIFF')
+  v.setUint32(4, 36 + samples * 2, true)
+  str(8, 'WAVEfmt ')
+  v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true)
+  v.setUint16(22, 1, true)
+  v.setUint32(24, 8000, true)
+  v.setUint32(28, 16000, true)
+  v.setUint16(32, 2, true)
+  v.setUint16(34, 16, true)
+  str(36, 'data')
+  v.setUint32(40, samples * 2, true)
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }))
+}
+
+function unlockPlayback() {
+  try {
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'playback'
+  } catch {
+    /* no soportado */
+  }
+  try {
+    if (!silentKeeper) {
+      silentKeeper = new Audio(silentWavUrl())
+      silentKeeper.loop = true
+      silentKeeper.setAttribute('playsinline', '')
+    }
+    if (silentKeeper.paused) void silentKeeper.play().catch(() => {})
+  } catch {
+    /* sin <audio>: Web Audio igual funciona fuera de iOS */
+  }
+}
+
 /** Crea o despierta el contexto de audio. Tiene que llamarse desde un gesto del usuario. */
 function ensureContext() {
+  unlockPlayback()
   if (!ctx) {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctx) return
@@ -39,7 +87,8 @@ function ensureContext() {
     const data = noiseBuffer.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   }
-  if (ctx.state === 'suspended') void ctx.resume().then(startMusic)
+  // 'suspended' o, en iPhone, 'interrupted' (al volver de otra app): se reanuda con este gesto.
+  if (ctx.state !== 'running') void ctx.resume().then(startMusic, () => {})
   else startMusic()
 }
 
@@ -309,8 +358,12 @@ function duck() {
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return
-    if (document.hidden) void ctx.suspend()
-    else if (enabled) void ctx.resume().then(startMusic)
+    if (document.hidden) {
+      void ctx.suspend()
+      silentKeeper?.pause()
+    }
+    // Al volver se intenta reanudar; en iPhone puede necesitar un toque (lo hace `wake`).
+    else if (enabled) void ctx.resume().then(startMusic, () => {})
   })
 }
 
@@ -336,7 +389,10 @@ export const sound = {
     } catch {
       /* modo privado: no se recuerda, pero funciona igual */
     }
-    if (!on) stopMusic()
+    if (!on) {
+      stopMusic()
+      silentKeeper?.pause()
+    }
     if (on) {
       ensureContext()
       // Dos notas hacia arriba para confirmar.
@@ -349,9 +405,9 @@ export const sound = {
     listeners.forEach((fn) => fn())
   },
 
-  /** Con la preferencia guardada en "on": despierta el audio en el primer gesto. */
+  /** Con el sonido prendido: despierta o reanuda el audio con cualquier gesto (si hace falta). */
   wake() {
-    if (enabled) ensureContext()
+    if (enabled && (!ctx || ctx.state !== 'running' || silentKeeper?.paused)) ensureContext()
   },
 
   /** Volumen de la música elegido (0 a 1). */
