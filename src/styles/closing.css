@@ -131,7 +131,7 @@
 }
 
 .closing__prompt {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .closing__cmd {
