@@ -97,7 +97,7 @@ export const PROJECTS: Project[] = [
     id: 'biblioteca-virtual',
     name: 'Biblioteca Virtual',
     eyebrow: 'Educación · IES Intendente Hugo Herrera',
-    status: 'En producción',
+    status: 'En producción · v1.0.0',
     live: true,
     lead: 'El repositorio digital del instituto: **apuntes, TPs y reglamentos** ordenados por carrera, año y materia, con acceso para estudiantes, docentes y administradores.',
     facts: [
@@ -144,7 +144,7 @@ export const PROJECTS: Project[] = [
     id: 'meccagym',
     name: 'MeccaGym App',
     eyebrow: 'Gestión · Gimnasio',
-    status: 'En producción',
+    status: 'En producción · v1.0.0',
     live: true,
     lead: 'La plataforma para gestionar el gimnasio: un **portal para los profesores** y otro **para los socios**, con cuotas, rutinas, dietas y mails automáticos.',
     facts: [

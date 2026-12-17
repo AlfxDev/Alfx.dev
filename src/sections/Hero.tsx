@@ -123,9 +123,8 @@ export default function Hero() {
       {/* Última: los agentes la arman a la izquierda y la llevan al centro. */}
       <Sketch label="foto" step={5} className="hero__photo" image carry="-0.3,0.03,-5">
         <picture>
-          <source srcSet={`${import.meta.env.BASE_URL}assets/foto/alejandro.webp`} type="image/webp" />
           <img
-            src={`${import.meta.env.BASE_URL}assets/foto/alejandro.png`}
+            src={`${import.meta.env.BASE_URL}assets/foto/alejandro.webp`}
             alt="Alejandro, desarrollador full-stack y mobile"
             width={1086}
             height={1448}
