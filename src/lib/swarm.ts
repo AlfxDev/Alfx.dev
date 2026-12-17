@@ -7,6 +7,8 @@ import { gsap } from 'gsap'
  */
 let cursors: HTMLElement[] = []
 let arrows: SVGElement[] = []
+/** Construcciones en curso que tienen los cursores prestados. */
+let busy = 0
 
 export const swarm = {
   get cursors() {
@@ -21,10 +23,21 @@ export const swarm = {
     return () => {
       if (cursors === c) {
         swarm.stop()
+        busy = 0
         cursors = []
         arrows = []
       }
     }
+  },
+  /** Una sección toma los cursores para construirse. */
+  begin() {
+    busy++
+    swarm.stop()
+  },
+  /** La sección terminó; si nadie más los usa, vuelven a deambular. */
+  end() {
+    busy = Math.max(0, busy - 1)
+    if (busy === 0) swarm.wander()
   },
   /** Corta cualquier movimiento en curso de los cursores. */
   stop() {
