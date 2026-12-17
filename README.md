@@ -5,7 +5,7 @@
 ### Desarrollador Full-Stack & Mobile · Chaco, Argentina 🇦🇷
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](#)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:cascoale43@gmail.com)
+[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:alejandrocasco.dev@gmail.com)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AlfxDev)
 
 </div>
@@ -24,7 +24,7 @@
 
 🌱 Aprendiendo: **EAS builds · Push Notifications · CI/CD**
 
-📫 Contacto: **cascoale43@gmail.com**
+📫 Contacto: **alejandrocasco.dev@gmail.com**
 
 ---
 

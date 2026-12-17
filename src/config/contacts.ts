@@ -4,7 +4,7 @@
  */
 export interface Contacts {
   github: string
-  /** Temporal: reemplazar por el email definitivo. */
+  /** Mail profesional de contacto. */
   email: string
   whatsapp: string
   linkedin: string | null
@@ -12,7 +12,7 @@ export interface Contacts {
 
 export const contacts: Contacts = {
   github: 'https://github.com/AlfxDev',
-  email: 'cascoale43@gmail.com',
+  email: 'alejandrocasco.dev@gmail.com',
   whatsapp: 'https://wa.me/5493725446392?text=Hola%20Alejandro%2C%20vi%20tu%20portfolio',
   linkedin: null,
 }
