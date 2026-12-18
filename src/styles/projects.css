@@ -461,11 +461,8 @@
   box-shadow: 0 0 0 3px rgba(245, 183, 74, 0.18);
 }
 
-/* ---- Inclinación 3D: reflejo de luz que sigue al mouse, dentro de cada ventana y celular ---- */
-.shots,
-.web-shots {
-  transform-style: preserve-3d;
-}
+/* ---- Inclinación 3D: reflejo de luz que sigue al mouse, dentro de cada ventana y celular ----
+   El reflejo solo existe mientras se inclina (si no, el navegador lo sigue componiendo al scrollear). */
 
 .shots__phone,
 .web-shots__window {
@@ -485,12 +482,18 @@
     rgba(255, 255, 255, 0.16),
     transparent 60%
   );
-  opacity: 0;
-  transition: opacity 0.4s ease;
   mix-blend-mode: screen;
+  display: none;
 }
 
 .is-tilting .shots__phone::after,
 .is-tilting .web-shots__window::after {
-  opacity: 1;
+  display: block;
+  animation: glare-in 0.4s ease both;
+}
+
+@keyframes glare-in {
+  from {
+    opacity: 0;
+  }
 }

@@ -159,12 +159,17 @@ export default function Projects() {
         root.querySelectorAll<HTMLElement>('.projects__mock').forEach((mock) => {
           const stage = mock.querySelector<HTMLElement>('.shots, .web-shots')
           if (!stage) return
-          gsap.set(stage, { transformPerspective: 1100 })
+          // La perspectiva y el modo 3D se activan solo mientras el mouse está encima: quietas, las
+          // capturas quedan planas y el navegador no recompone sus sombras grandes en cada cuadro.
           const rotX = gsap.quickTo(stage, 'rotationX', { duration: 0.6, ease: 'power3.out' })
           const rotY = gsap.quickTo(stage, 'rotationY', { duration: 0.6, ease: 'power3.out' })
+          let settle: gsap.core.Tween | null = null // limpieza pendiente al quedar quieta
           const MAX = 7
           const onMove = (e: PointerEvent) => {
             if (e.pointerType !== 'mouse') return
+            settle?.kill()
+            settle = null
+            if (!stage.classList.contains('is-tilting')) gsap.set(stage, { transformPerspective: 1100 })
             const r = mock.getBoundingClientRect()
             const px = (e.clientX - r.left) / r.width // 0 a 1
             const py = (e.clientY - r.top) / r.height
@@ -175,9 +180,15 @@ export default function Projects() {
             stage.classList.add('is-tilting')
           }
           const onLeave = () => {
+            stage.classList.remove('is-tilting')
             rotX(0)
             rotY(0)
-            stage.classList.remove('is-tilting')
+            // Cuando terminó de volver a plano (y el mouse no regresó), se borra el transform:
+            // sin capa 3D en reposo.
+            settle = gsap.delayedCall(0.7, () => {
+              settle = null
+              if (!stage.classList.contains('is-tilting')) gsap.set(stage, { clearProps: 'transform' })
+            })
           }
           mock.addEventListener('pointermove', onMove)
           mock.addEventListener('pointerleave', onLeave)

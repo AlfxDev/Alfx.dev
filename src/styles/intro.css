@@ -57,7 +57,7 @@
 .agent-cursor__arrow {
   display: block;
   transform-origin: 1px 1px; /* pivote en la punta */
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  overflow: visible;
 }
 
 /* Mini agente pegado a la punta: robot + etiqueta que se despliega al trabajar */

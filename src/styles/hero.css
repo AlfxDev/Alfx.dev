@@ -97,8 +97,7 @@
 .hero__photo img {
   object-fit: contain;
   object-position: bottom;
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  /* El fundido hacia abajo viene grabado en la imagen (antes era una máscara en vivo, más cara al scrollear). */
 }
 
 /* Esquinas de abajo: quién soy y dónde estoy */

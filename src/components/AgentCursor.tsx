@@ -15,6 +15,15 @@ export function AgentCursor({ agent }: { agent: Agent }) {
   return (
     <div className="agent-cursor" style={style} aria-hidden="true">
       <svg className="agent-cursor__arrow" viewBox="0 0 16 22" width="16" height="22">
+        {/* Sombra dibujada (antes un filtro drop-shadow, que se recalculaba en cada cuadro). */}
+        <path
+          d="M1 1 L1 17.5 L5.2 13.6 L8 20.5 L10.8 19.3 L8.1 12.6 L13.8 12.6 Z"
+          transform="translate(0 1)"
+          fill="rgba(0,0,0,0.45)"
+          stroke="rgba(0,0,0,0.3)"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
         <path
           d="M1 1 L1 17.5 L5.2 13.6 L8 20.5 L10.8 19.3 L8.1 12.6 L13.8 12.6 Z"
           fill="var(--agent)"

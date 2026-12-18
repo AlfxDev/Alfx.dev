@@ -11,11 +11,11 @@
   display: flex;
   align-items: center;
   padding: 3px;
-  background: rgba(13, 13, 18, 0.82);
+  /* Fondo casi opaco en vez de desenfoque en vivo: sobre el fondo oscuro se ve igual y no se
+     recalcula en cada cuadro del scroll. */
+  background: rgba(13, 13, 18, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   transition: border-color 0.2s;
 }
 
