@@ -131,7 +131,7 @@ export const PROJECTS: Project[] = [
       { icon: FlaskConical, title: t('34 tests', '34 tests'), text: t('Pruebas automatizadas que cuidan cada cambio.', 'Automated tests that guard every change.') },
       { icon: Library, title: t('Supabase', 'Supabase'), text: t('Base de datos y autenticación de los usuarios.', 'Database and user authentication.') },
     ],
-    stack: ['Next.js', 'TypeScript', 'Supabase', 'Vercel'],
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'DonWeb'],
     url: 'https://bibliotecaiescoloniasunidas.com',
     device: 'web',
     shots: [
