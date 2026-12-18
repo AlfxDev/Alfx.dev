@@ -55,7 +55,7 @@ const es = {
     skillsLabel: 'Lo que hago',
     skills: [
       { title: 'Apps móviles', text: 'React Native y Expo, con mapas, QR y tiempo real.' },
-      { title: 'Sistemas web', text: 'Next.js y React, desplegados en Vercel.' },
+      { title: 'Sistemas web', text: 'Next.js y React, en Vercel o en servidor propio.' },
       { title: 'Datos y backend', text: 'Supabase, PostgreSQL y Firebase, con seguridad por filas.' },
       { title: 'En producción', text: 'Tres proyectos funcionando este año con usuarios reales.' },
     ],
@@ -135,7 +135,7 @@ const en: Strings = {
     skillsLabel: 'What I do',
     skills: [
       { title: 'Mobile apps', text: 'React Native and Expo, with maps, QR codes and real-time updates.' },
-      { title: 'Web systems', text: 'Next.js and React, deployed on Vercel.' },
+      { title: 'Web systems', text: 'Next.js and React, on Vercel or dedicated hosting.' },
       { title: 'Data & backend', text: 'Supabase, PostgreSQL and Firebase, with row-level security.' },
       { title: 'In production', text: 'Three projects live this year, used by real people.' },
     ],
