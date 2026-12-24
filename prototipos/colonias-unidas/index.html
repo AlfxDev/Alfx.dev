@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Velitas de Colonias Unidas</title>
+<meta name="claude:search" content="Mapa 3D nocturno de Colonias Unidas, Chaco, con sus calles y construcciones reales tomadas de datos abiertos. Se toca una casa, se escribe el apellido de la familia y un deseo, y se prende una velita. Tiene buscador de calles, lugares y familias, y una simulación de la medianoche de Año Nuevo. Las velitas encendidas al inicio son de ejemplo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#062028;--panel:#0b303a;--linea:#2b5660;--ink:#fbf1dd;--suave:#b9ccc9;--vela:#ffd584;--tierra:#e98a63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#mapa{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+#mapa::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#062028d9,#06202800 150px,#06202800 calc(100% - 150px),#062028e6)}
+h1,h2,#hora{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.08}
+header{position:fixed;top:0;left:0;right:0;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+h1{font-size:clamp(28px,4.6vw,46px)}
+header p{margin:6px 0 0;color:var(--suave);font-size:15px}
+#cuenta{text-align:right;flex:none}
+#cuenta b{display:block;font:400 clamp(28px,4.6vw,46px)/1.08 "Young Serif",Georgia,serif;color:var(--vela)}
+#cuenta span{font-size:14px;color:var(--suave)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--linea);background:var(--panel);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--vela)}
+:focus-visible{outline:3px solid var(--tierra);outline-offset:2px}
+button.luz{background:var(--vela);color:#2b1a08;border-color:var(--vela)}
+footer{position:fixed;left:0;right:0;bottom:0;padding:16px 20px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:none}
+footer button{pointer-events:auto}
+footer small{max-width:430px;font-size:13px;line-height:1.35;color:var(--suave);margin-left:auto;text-shadow:0 1px 3px #000}
+.panel{position:fixed;right:20px;bottom:84px;width:min(370px,calc(100vw - 40px));max-height:calc(100% - 190px);overflow:auto;background:var(--panel);border-radius:16px;padding:20px;box-shadow:0 18px 50px #0009}
+.panel h2{font-size:26px;padding-right:44px;overflow-wrap:anywhere}
+.panel p{margin:8px 0 0;overflow-wrap:anywhere}
+.panel .deseo{font-size:19px;line-height:1.4;color:var(--vela)}
+.panel .nota{font-size:14px;color:var(--suave)}
+.cerrar{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;font-size:24px;line-height:1}
+label{display:block;margin-top:14px;font-weight:500;font-size:15px}
+input:not([type=checkbox]),textarea{width:100%;margin-top:5px;padding:11px 12px;border-radius:9px;border:1px solid var(--linea);background:var(--noche);font-size:16px}
+textarea{resize:none;height:76px;display:block}
+label.ok{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+label.ok input{width:22px;height:22px;flex:none;accent-color:var(--vela)}
+.panel form button,.panel .accion{width:100%;margin-top:12px}
+#lista{list-style:none;margin:12px 0 0;padding:0}
+#lista button{width:100%;text-align:left;border:0;border-top:1px solid var(--linea);border-radius:0;font-weight:500;padding-inline:4px}
+.rotulo{position:fixed;left:0;top:0;font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px;background:#062028cc;pointer-events:none;white-space:nowrap;will-change:transform}
+#rCasa{background:var(--vela);color:#2b1a08;font-size:15px}
+#fiesta{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:7vh 20px 24px;text-align:center;pointer-events:none}
+#hora{font-size:clamp(52px,12vw,120px);color:var(--vela);text-shadow:0 2px 24px #000a}
+#saludo{font-size:clamp(20px,3.6vw,32px);margin:6px 0 0;text-shadow:0 1px 10px #000}
+#voz{margin:auto 0 18px;max-width:560px;font-size:clamp(18px,3vw,24px);line-height:1.35;background:#062028d9;border-radius:14px;padding:14px 20px;min-height:0}
+#voz span{display:block;margin-top:4px;font-size:16px;color:var(--vela)}
+#fiesta button{pointer-events:auto}
+#cargando{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;pointer-events:none}#cargando progress{width:220px;height:8px;accent-color:var(--vela)}
+#lista li.sub{padding:12px 4px 6px;color:var(--suave);font-size:14px}
+#error{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center}
+@media(max-width:600px){
+ .panel{left:0;right:0;bottom:0;width:100%;border-radius:18px 18px 0 0;max-height:66%}
+ header{padding:14px 16px}header p{font-size:14px;max-width:210px}#cuenta span{display:block;max-width:110px}
+ body:has(.panel:not([hidden])) :is(#cabeza,#pie){display:none}
+ footer{padding:12px 16px}footer button{flex:1;padding-inline:10px}footer small{width:100%;max-width:none;margin:0;order:-1}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="mapa" aria-hidden="true"></div>
+<div id="rotulos" aria-hidden="true"><div class="rotulo" id="rCasa" hidden></div></div>
+
+<header id="cabeza">
+  <div><h1>Velitas de Colonias Unidas</h1><p id="faltan">Tocá una casa y prendé su velita</p></div>
+  <div id="cuenta" role="status"><b id="n">0</b><span id="de">casas encendidas</span></div>
+</header>
+
+<section class="panel" id="casa" aria-labelledby="titulo" hidden>
+  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <h2 id="titulo"></h2>
+  <div id="prendida">
+    <p class="deseo" id="deseo"></p>
+    <p class="nota" id="nota"></p>
+    <button class="accion" id="apagar">Apagar y borrar mi casa</button>
+  </div>
+  <form id="forma">
+    <p class="nota" id="invita"></p>
+    <label for="familia">Apellido de la familia</label>
+    <input id="familia" maxlength="40" autocomplete="off" required>
+    <label for="texto">Un deseo para el pueblo (opcional)</label>
+    <textarea id="texto" maxlength="90"></textarea>
+    <label class="ok" for="acepto"><input type="checkbox" id="acepto" required>Acepto que el apellido se vea en el mapa</label>
+    <button class="luz">Prender la velita</button>
+  </form>
+</section>
+
+<section class="panel" id="buscador" aria-labelledby="tb" hidden>
+  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <h2 id="tb">Buscar mi casa</h2>
+  <label for="q">Calle, lugar o apellido</label>
+  <input id="q" type="search" autocomplete="off">
+  <ul id="lista"></ul>
+</section>
+
+<footer id="pie">
+  <button class="luz" id="medianoche">Ver la medianoche</button>
+  <button id="buscar">Buscar mi casa</button>
+  <small>Primera versión: las velitas encendidas son de ejemplo. Datos: © OpenStreetMap, Overture Maps, Microsoft y Google (CC BY 4.0)</small>
+</footer>
+
+<div id="fiesta" hidden>
+  <div id="hora" role="status">23:59</div>
+  <p id="saludo"></p>
+  <p id="voz" hidden><b id="vozDeseo" style="font-weight:400"></b><span id="vozFamilia"></span></p>
+  <button id="volver">Volver al pueblo</button>
+</div>
+<div id="cargando" role="status"><span>Trayendo las calles y las casas…</span><progress id="avance" max="1" value="0"></progress></div>
+<div id="error" hidden><p>No se pudo cargar el mapa 3D. Probá recargar la página o abrirla con otro navegador.</p></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+let THREE, OrbitControls, mergeGeometries;
+const BYTES = 148000;                           // tamaño aproximado de pueblo.json, para la barra
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'));
+  const r = await fetch('pueblo.json'); if (!r.ok) throw new Error('pueblo.json ' + r.status);
+  const lector = r.body.getReader(), partes = []; let van = 0;
+  for (let x; !(x = await lector.read()).done;) { partes.push(x.value); van += x.value.length; $('avance').value = Math.min(van / BYTES, 1); }
+  iniciar(JSON.parse(await new Blob(partes).text()));
+  $('cargando').hidden = true;
+} catch (e) { console.error(e); $('cargando').hidden = true; $('error').hidden = false; }
+
+function iniciar(P) {                        // P: datos de pueblo.json (1 unidad = 2,4 m, z hacia el sur)
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let semilla = 20270101;                       // azar fijo: el pueblo sale siempre igual
+const azar = () => { semilla = semilla + 0x6D2B79F5 | 0; let t = Math.imul(semilla ^ semilla >>> 15, 1 | semilla); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const entre = (a, b) => a + azar() * (b - a), elegir = l => l[azar() * l.length | 0];
+
+/* ---------- escena ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+renderer.shadowMap.enabled = true;
+$('mapa').append(renderer.domElement);
+const escena = new THREE.Scene();
+const HORIZONTE = new THREE.Color('#5d3f3c');
+escena.fog = new THREE.Fog(HORIZONTE, 230, 780);
+const camara = new THREE.PerspectiveCamera(42, 1, 1, 2200);
+const control = new OrbitControls(camara, renderer.domElement);
+Object.assign(control, { enableDamping: true, minDistance: 13, maxDistance: 460, minPolarAngle: .35, maxPolarAngle: 1.44, zoomToCursor: true, screenSpacePanning: false });
+
+escena.add(new THREE.HemisphereLight('#7fb4c4', '#4a2c22', 1.15));
+const luna = new THREE.DirectionalLight('#bfe0ee', 1.7);
+luna.castShadow = true;
+Object.assign(luna.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 10, far: 320 });
+luna.shadow.mapSize.set(2048, 2048); luna.shadow.bias = -.0006; luna.shadow.normalBias = .06;
+escena.add(luna, luna.target);
+const centroSombra = new THREE.Vector3(1e6, 0, 0);            // las sombras siguen a la zona que se mira
+function sombrear(c) {
+  if (Math.hypot(c.x - centroSombra.x, c.z - centroSombra.z) < 35) return;
+  centroSombra.set(c.x, 0, c.z); luna.target.position.copy(centroSombra); luna.position.set(c.x - 88, 110, c.z + 51); renderer.shadowMap.needsUpdate = true;
+}
+renderer.shadowMap.autoUpdate = false;
+
+const cielo = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 v;void main(){float h=max(v.y,0.);
+    vec3 c=mix(vec3(.355,.23,.22),vec3(.47,.28,.245),smoothstep(0.,.045,h));c=mix(c,vec3(.10,.24,.28),smoothstep(.03,.19,h));c=mix(c,vec3(.015,.085,.115),smoothstep(.12,.6,h));gl_FragColor=vec4(c,1.);}`
+}));
+escena.add(cielo);
+
+const mat = (color, o) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...o });
+function poner(geo, m, x, y, z, ry = 0, sombra = true) {
+  const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = sombra; o.receiveShadow = true; escena.add(o); return o;
+}
+const caja = (a, b, c) => new THREE.BoxGeometry(a, b, c);
+const aux = new THREE.Object3D(), col = new THREE.Color();
+function repetir(geo, m, lista, sombra = true) {            // lista: {x,y,z,ry,sx,sy,sz,c}
+  const im = new THREE.InstancedMesh(geo, m, lista.length);
+  lista.forEach((o, i) => {
+    aux.position.set(o.x, o.y || 0, o.z); aux.rotation.set(0, o.ry || 0, 0); aux.scale.set(o.sx ?? 1, o.sy ?? o.sx ?? 1, o.sz ?? o.sx ?? 1);
+    aux.updateMatrix(); im.setMatrixAt(i, aux.matrix); if (o.c) im.setColorAt(i, col.set(o.c));
+  });
+  im.castShadow = sombra; im.receiveShadow = true; escena.add(im); return im;
+}
+/* ---------- brillos (puntos aditivos) ---------- */
+const uTiempo = { value: 0 }, uAlto = { value: 800 }, uVivo = { value: quieto ? 0 : 1 };
+function brillos(lista, forma = 'halo') {                    // lista: {x,y,z,t,c,l}
+  const g = new THREE.BufferGeometry(), n = lista.length;
+  const p = new Float32Array(n * 3), c = new Float32Array(n * 3), d = new Float32Array(n * 3);
+  lista.forEach((o, i) => { p.set([o.x, o.y, o.z], i * 3); col.set(o.c); c.set([col.r, col.g, col.b], i * 3); d.set([o.t, o.l ?? 1, azar() * 9], i * 3); });
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('dato', new THREE.BufferAttribute(d, 3));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTiempo, uAlto, uVivo },
+    vertexShader: `attribute vec3 color,dato;varying vec3 vc;varying float vl;uniform float uTiempo,uAlto,uVivo;
+      void main(){vc=color;float f=1.+uVivo*(.09*sin(uTiempo*7.+dato.z*5.)+.06*sin(uTiempo*13.+dato.z*11.));vl=dato.y;
+      vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=dato.x*f*sqrt(max(dato.y,0.))*uAlto*projectionMatrix[1][1]*.5/-m.z;if(dato.y>.01)gl_PointSize=max(gl_PointSize,uAlto*${forma === 'halo' ? '.017' : '.0'});}`,
+    fragmentShader: forma === 'halo'
+      ? 'varying vec3 vc;varying float vl;void main(){float r=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-r,0.),2.6);gl_FragColor=vec4(vc*a*vl,1.);}'
+      : `varying vec3 vc;varying float vl;void main(){vec2 u=(gl_PointCoord-.5)*2.;u.y=-u.y;float w=.5*(1.-smoothstep(-.45,1.,u.y))*sqrt(clamp((u.y+.85)/.45,0.,1.));
+        float a=smoothstep(w,w*.45,abs(u.x))*step(.001,w)*step(.01,vl);if(a<.02)discard;gl_FragColor=vec4(mix(vc,vec3(1.,.97,.82),smoothstep(.35,-.6,u.y))*a*1.5,1.);}`
+  });
+  const o = new THREE.Points(g, m); o.frustumCulled = false; escena.add(o); return o;
+}
+
+/* ---------- terreno, calles, agua (datos reales) ---------- */
+const forma = anillos => {
+  const pts = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i], -r[i + 1])); return o; };
+  const f = new THREE.Shape(pts(anillos[0])); f.holes = anillos.slice(1).map(r => new THREE.Path(pts(r))); return f;
+};
+const plano = (lista, color, y) => { if (!lista.length) return; const o = poner(new THREE.ShapeGeometry(lista.map(forma)).rotateX(-Math.PI / 2), mat(color), 0, y, 0, 0, false); return o; };
+poner(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), mat('#46684a'), 0, -.12, 0, 0, false);
+const de = (...t) => P.verde.filter(v => t.includes(v[0])).map(v => v[1]);
+plano(P.agua.filter(a => a[0] === 'estero').map(a => a[1]), '#3d6a58', -.04);
+plano(P.agua.filter(a => a[0] === 'agua').map(a => a[1]), '#3f8296', -.02);
+plano(de('school', 'hospital', 'education'), '#7d8a62', -.03); plano(de('cemetery'), '#8b8f7c', -.02);
+plano(de('park', 'garden'), '#4c7d48', -.01); plano(de('pitch'), '#659a4d', .02); plano(de('playground'), '#c9a46f', .03);
+plano(P.tierra, '#b2593b', .05); plano(P.asfalto, '#5c6266', .09);
+/* vías del ferrocarril */
+{ const dur = [], riel = [];
+  for (const l of P.vias) for (let i = 0; i + 3 < l.length; i += 2) {
+    const [x, z, x2, z2] = l.slice(i, i + 4), d = Math.hypot(x2 - x, z2 - z), ry = Math.atan2(-(z2 - z), x2 - x); if (d < .1) continue;
+    for (let t = 0; t < d; t += 1.1) dur.push({ x: x + (x2 - x) * t / d, y: .1, z: z + (z2 - z) * t / d, ry });
+    for (const s of [-.32, .32]) riel.push({ x: (x + x2) / 2 + Math.sin(ry) * s, y: .17, z: (z + z2) / 2 + Math.cos(ry) * s, ry, sx: d, sy: 1, sz: 1 });
+  }
+  repetir(caja(.35, .08, 1.3), mat('#5a4437'), dur, false); repetir(caja(1, .08, .09), mat('#aab6b8'), riel, false); }
+
+/* ---------- casas ---------- */
+const DESEOS = ['Que no falte salud en ninguna mesa.', 'Por los que están lejos y hoy vuelven con esta luz.', 'Que llueva cuando tenga que llover.', 'Trabajo para todos los que buscan.', 'Un beso al cielo para la abuela.', 'Que los chicos crezcan felices acá.', 'Gracias, vecinos, por este año.', 'Que el año nuevo nos encuentre juntos.', 'Por más mates en la vereda.', 'Mucha fuerza para quien la necesite.', 'Que nadie pase las fiestas solo.', 'Paz en cada casa del pueblo.'];
+const PAREDES = ['#f0e2c8', '#e9b99a', '#a9cfc6', '#f3cf87', '#e6e4dc', '#d98f78', '#b9c9a0'], TECHOS = ['#a5452f', '#8a3a2c', '#7f8b8c', '#93a0a1', '#5e6f70'];
+/* velitas de ejemplo: sin apellido, para no atribuirle nada a una casa real */
+const casas = P.casas.map(([x, z, ry, w, d, calle], id) => { const ej = azar() < .24; return { id, x, z, ry, w, d, calle: calle < 0 ? '' : P.calles[calle], h: entre(1.6, 2.1), pared: elegir(PAREDES), techo: elegir(TECHOS), ejemplo: ej, deseo: ej ? elegir(DESEOS) : '', luz: +ej, meta: +ej }; });
+
+const local = (c, x, z) => ({ x: c.x + x * Math.cos(c.ry) + z * Math.sin(c.ry), z: c.z - x * Math.sin(c.ry) + z * Math.cos(c.ry) });
+const prisma = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-.5, 0), new THREE.Vector2(.5, 0), new THREE.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2);
+const cuerpos = repetir(caja(1, 1, 1).translate(0, .5, 0), mat('#fff'), casas.map(c => ({ ...c, y: 0, sx: c.w, sy: c.h, sz: c.d, c: c.pared })));
+repetir(prisma, mat('#fff'), casas.map(c => { const l = c.d > c.w * 1.15, a = l ? c.d : c.w, b = l ? c.w : c.d; return { x: c.x, z: c.z, ry: c.ry + (l ? Math.PI / 2 : 0), y: c.h - .02, sx: a + .35, sy: Math.min(.3 * b, 1.3), sz: b + .4, c: c.techo }; }));
+repetir(caja(.5, 1.15, .1).translate(0, .57, 0), mat('#5a3324'), casas.map(c => ({ ...local(c, 0, c.d / 2), y: 0, ry: c.ry })), false);
+const ventanas = repetir(caja(1, .62, .1), new THREE.MeshBasicMaterial({ color: '#fff' }), casas.flatMap(c => [-1, 1].map(s => ({ ...local(c, s * c.w * .32, c.d / 2), y: .98, ry: c.ry, sx: Math.min(.7, c.w * .22), sy: 1, sz: 1, c: '#12303a' }))), false);
+casas.forEach(c => { c.vela = local(c, c.w * .3, c.d / 2 + .6); });
+const cirios = repetir(new THREE.CylinderGeometry(.13, .16, .62, 7).translate(0, .31, 0), mat('#fff3da', { emissive: '#e0a869', emissiveIntensity: .75 }), casas.map(c => ({ ...c.vela, y: 0, c: '#ffffff' })), false);
+const toque = repetir(caja(1, 1, 1).translate(0, .5, 0), mat('#fff'), casas.map(c => ({ ...c, y: 0, sx: c.w + .6, sy: 3.4, sz: c.d + 1.4 })), false); toque.visible = false;
+repetir(caja(1, 1, 1).translate(0, .5, 0), mat('#fff'), P.galpones.map(([x, z, ry, w, d]) => ({ x, z, ry, sx: w, sy: 1.25, sz: d, c: elegir(['#8d9797', '#7a6a5c', '#9a8874']) })));
+/* edificios grandes, con su contorno real */
+{ const g = mergeGeometries(P.grandes.map(([r, m2]) => new THREE.ExtrudeGeometry(forma([r]), { depth: m2 > 900 ? 3 : 2.5, bevelEnabled: false }).rotateX(-Math.PI / 2))); poner(g, mat('#d9c7a2'), 0, 0, 0); }
+
+const charcos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec2 u;varying vec3 c;void main(){u=uv-.5;c=instanceColor;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec2 u;varying vec3 c;void main(){float a=pow(max(1.-length(u)*2.,0.),2.);gl_FragColor=vec4(c*a,1.);}'
+}), casas.length);
+casas.forEach((c, i) => { aux.position.set(c.vela.x, .13, c.vela.z); aux.rotation.set(0, 0, 0); aux.scale.setScalar(8.5); aux.updateMatrix(); charcos.setMatrixAt(i, aux.matrix); charcos.setColorAt(i, col.set('#000')); });
+charcos.frustumCulled = false; escena.add(charcos);
+const auras = brillos(casas.map(c => ({ ...c.vela, y: 1.05, t: 4.6, c: '#ff9a3c', l: 0 })));
+const llamas = brillos(casas.map(c => ({ ...c.vela, y: 1.06, t: .95, c: '#ff8a2a', l: 0 })), 'llama');
+
+const PARED_LUZ = new THREE.Color(2.0, 1.45, .95), BLANCO = new THREE.Color(1, 1, 1), tinte = new THREE.Color();
+function iluminar(c) {
+  const i = c.id, l = c.luz;
+  cuerpos.setColorAt(i, col.set(c.pared).multiply(tinte.lerpColors(BLANCO, PARED_LUZ, l)));
+  col.set('#12303a').lerp(tinte.setRGB(1.9, 1.05, .38), l); ventanas.setColorAt(i * 2, col); ventanas.setColorAt(i * 2 + 1, col);
+  charcos.setColorAt(i, col.setRGB(.95 * l, .43 * l, .12 * l));
+  aux.position.set(c.vela.x, 0, c.vela.z); aux.rotation.set(0, 0, 0); aux.scale.setScalar(Math.max(Math.min(l * 3, 1), .001)); aux.updateMatrix(); cirios.setMatrixAt(i, aux.matrix);
+  for (const p of [auras, llamas]) { p.geometry.attributes.dato.setY(i, l * (p === auras ? .62 : 1)); p.geometry.attributes.dato.needsUpdate = true; }
+  cuerpos.instanceColor.needsUpdate = ventanas.instanceColor.needsUpdate = charcos.instanceColor.needsUpdate = cirios.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- nombres de calles, pintados en el suelo ---------- */
+const carteles = [];
+{ const hechos = {};
+  for (const [n, x, z, ang] of P.rotulos) {
+    const nombre = P.calles[n];
+    const m = hechos[n] ||= (() => {
+      const l = document.createElement('canvas'), k = l.getContext('2d'), F = '600 56px Figtree, system-ui, sans-serif'; k.font = F;
+      l.width = k.measureText(nombre).width + 24; l.height = 76; k.font = F; k.fillStyle = '#fff1d6'; k.textBaseline = 'middle'; k.fillText(nombre, 12, 40);
+      const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      return { r: l.width / l.height, m: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .85, depthWrite: false }) };
+    })();
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(2.3 * m.r, 2.3).rotateX(-Math.PI / 2), m.m); o.position.set(x, .16, z); o.rotation.y = ang; escena.add(o); carteles.push({ o, ang });
+  } }
+
+/* ---------- árboles (decorativos) ---------- */
+const plaza = P.lugares.find(l => l[0] === 'Plaza');
+const guirnalda = [];
+const arboles = P.arboles.filter(a => !a[3]).map(([x, z, s]) => ({ x, z, s })), palmas = P.arboles.filter(a => a[3]).map(([x, z, s]) => ({ x, z, s: s * .8 }));
+if (plaza) for (const l of arboles) if (Math.hypot(l.x - plaza[1], l.z - plaza[2]) < 26) for (let i = 0; i < 9; i++) guirnalda.push({ x: l.x + Math.cos(i * 2.4) * 1.2 * l.s, y: (1.7 + (i % 4) * .4) * l.s, z: l.z + Math.sin(i * 2.4) * 1.2 * l.s, t: .8, c: ['#ffd36b', '#ff6d4a', '#8fe6d2'][i % 3] });
+if (guirnalda.length) brillos(guirnalda);
+repetir(new THREE.CylinderGeometry(.13, .2, 1.7, 5).translate(0, .85, 0), mat('#5a3b2b'), arboles.map(a => ({ ...a, sx: a.s })));
+const copa = new THREE.IcosahedronGeometry(1.25, innerWidth > 800 ? 1 : 0);
+repetir(copa, mat('#fff'), arboles.map(a => ({ ...a, y: 2.3 * a.s, sx: a.s, sy: a.s * .85, ry: azar() * 6, c: elegir(['#2f6b4a', '#3b7549', '#28604c', '#4c7a42', '#8d5f7c']) })));
+repetir(copa, mat('#fff'), arboles.map(a => ({ x: a.x + .7 * a.s, z: a.z + .4 * a.s, y: 1.95 * a.s, sx: a.s * .65, c: '#2a5f47' })));
+repetir(new THREE.CylinderGeometry(.09, .15, 4.4, 5).translate(0, 2.2, 0), mat('#76553d'), palmas.map(a => ({ ...a, sx: a.s })));
+const hojas = [];
+for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, q = (g, r, y) => [Math.cos(g) * r, y, Math.sin(g) * r], baja = i % 2 ? .75 : -.15; hojas.push(0, 0, 0, ...q(a - .2, .95, .5), ...q(a, 1.75, -baja), 0, 0, 0, ...q(a, 1.75, -baja), ...q(a + .2, .95, .5)); }
+const gPalma = new THREE.BufferGeometry(); gPalma.setAttribute('position', new THREE.Float32BufferAttribute(hojas, 3)); gPalma.computeVertexNormals();
+repetir(gPalma, mat('#4d8a58', { side: THREE.DoubleSide }), palmas.map(a => ({ ...a, y: 4.35 * a.s, sx: a.s, ry: azar() * 6 })));
+
+/* ---------- estrellas, con la Cruz del Sur ---------- */
+const estrellas = [];
+for (let i = 0; i < 700; i++) { const a = azar() * 6.283, h = Math.pow(azar(), 1.3) * 1.35 + .07; estrellas.push({ x: Math.cos(a) * Math.cos(h) * 1300, y: Math.sin(h) * 1300, z: Math.sin(a) * Math.cos(h) * 1300, t: entre(5, 12), c: '#cfe9ee', l: entre(.3, .9) }); }
+for (const [x, y, t] of [[0, 34, 9], [2, -30, 11], [-20, 6, 10], [17, 10, 8], [9, -8, 5]]) estrellas.push({ x: 3.4 * (x - 150), y: 3.4 * (125 + y), z: -1150, t: t * 3.2, c: '#ffffff' });
+brillos(estrellas);
+
+/* ---------- luces de la medianoche ---------- */
+const uFiesta = { value: -1 };
+function fiesta(n, vs) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('d', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const o = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uFiesta, uAlto },
+    vertexShader: `attribute vec4 d;attribute vec3 color;varying vec3 vc;uniform float uFiesta,uAlto;void main(){float t=uFiesta-d.w,s,l;vec3 p=position;${vs}
+      vc=color*l;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=t<0.?0.:s*uAlto*projectionMatrix[1][1]*.5/-m.z;}`,
+    fragmentShader: 'varying vec3 vc;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vc*(pow(max(1.-r,0.),2.6)+.8*smoothstep(.28,.08,r)),1.);}'
+  })); o.frustumCulled = false; o.visible = false; escena.add(o); return o;
+}
+const POR = 5, deseosLuz = fiesta(casas.length * POR, 'float k=1.-exp(-max(t,0.)*.16);p+=d.xyz*k;p.x+=sin(t*.7+d.x)*1.2*k;p.z+=cos(t*.6+d.z)*1.2*k;s=2.2+3.2*k;l=smoothstep(0.,1.,t);');
+const CHISPAS = 90, RAFAGAS = 14, fuegos = fiesta(CHISPAS * RAFAGAS, 'float e=1.-exp(-max(t,0.)*1.5);p+=d.xyz*e;p.y-=.7*t*t;s=3.2*(1.-smoothstep(1.4,3.6,t));l=1.-smoothstep(1.2,3.6,t);');
+for (let r = 0; r < RAFAGAS; r++) {
+  const x = entre(-110, 110), y = entre(50, 85), z = entre(-150, -30), t = 1 + r * 1.35, c = elegir(['#ffcf6b', '#ff7a55', '#8fe6d2', '#fff1cf']);
+  for (let i = 0; i < CHISPAS; i++) { const j = r * CHISPAS + i, u = entre(-1, 1), a = azar() * 6.283, w = Math.sqrt(1 - u * u), f = entre(17, 22); fuegos.geometry.attributes.position.setXYZ(j, x, y, z); fuegos.geometry.attributes.d.setXYZW(j, w * Math.cos(a) * f, u * f, w * Math.sin(a) * f, t); col.set(c); fuegos.geometry.attributes.color.setXYZ(j, col.r, col.g, col.b); }
+}
+
+/* ---------- cámara ---------- */
+let vuelo = null;
+function volar(pos, mira, s = 1.6) {
+  if (quieto) { camara.position.copy(pos); control.target.copy(mira); vuelo = null; return; }
+  vuelo = { a: camara.position.clone(), b: pos, c: control.target.clone(), d: mira, t: 0, s };
+}
+control.addEventListener('start', () => { vuelo = null; });
+const lejos = () => Math.max(1, Math.min(1.55, 1.25 / camara.aspect));
+const CX = plaza ? plaza[1] : 0, CZ = plaza ? plaza[2] : 0;
+const mirar = (x, z, dx, y, dz, ty = 0) => { const l = lejos(); return [new THREE.Vector3(x + dx * l, y * l, z + dz * l), new THREE.Vector3(x, ty, z)]; };
+const general = () => mirar(CX, CZ, 62, 52, 100, 4);
+function acercar(c) {
+  const f = local(c, 5, 15), angosto = innerWidth <= 600;
+  volar(new THREE.Vector3(f.x, 9.5, f.z), new THREE.Vector3(c.x, angosto ? -2.4 : 1.4, c.z));
+}
+function medir() {
+  camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+  uAlto.value = renderer.domElement.height;
+}
+addEventListener('resize', medir); medir();
+{ const [p, m] = general(); camara.position.copy(p); control.target.copy(m); control.update(); }
+
+/* ---------- estado e interfaz ---------- */
+const CLAVE = 'velitas-colonias-unidas-v1';
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(casas.filter(c => c.mia).map(c => [c.x, c.z, c.familia, c.deseo]))); } catch {} };
+try { for (const [x, z, f, d] of JSON.parse(localStorage.getItem(CLAVE) || '[]')) { const c = casas.find(c => Math.hypot(c.x - x, c.z - z) < 1); if (c) Object.assign(c, { ejemplo: false, familia: String(f), deseo: String(d || ''), mia: true, luz: 1, meta: 1 }); } } catch {}
+casas.forEach(iluminar);
+let elegida = null, enFiesta = false;
+const encendidas = () => casas.filter(c => c.familia || c.ejemplo);
+function contar() { $('n').textContent = encendidas().length; $('de').textContent = `de ${casas.length.toLocaleString('es-AR')} casas encendidas`; }
+contar();
+{ const h = new Date(), dias = Math.round((new Date(h.getFullYear() + 1, 0, 1) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
+  $('faltan').textContent = `Tocá una casa y prendé su velita. ${dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`} para Año Nuevo.`; }
+
+function cerrar() { elegida = null; $('casa').hidden = $('buscador').hidden = true; $('rCasa').hidden = true; }
+function mostrar(c, mover = true) {
+  cerrar(); elegida = c; $('casa').hidden = false;
+  const si = !!(c.familia || c.ejemplo), donde = c.calle ? `Casa cerca de ${c.calle}` : 'Casa sin nombre';
+  $('titulo').textContent = c.familia ? `Familia ${c.familia}` : donde;
+  $('prendida').hidden = !si; $('forma').hidden = !!c.familia; $('invita').textContent = si ? '¿Es tu casa? Ponele tu apellido y tu deseo.' : 'Todavía está a oscuras. ¿Es la tuya?';
+  $('deseo').textContent = c.deseo || 'Prendió su velita por el pueblo.';
+  $('nota').textContent = c.mia ? 'Es tu velita. Queda guardada solo en este dispositivo.' : 'Velita de ejemplo: nadie registró esta casa todavía.';
+  $('apagar').hidden = !c.mia;
+  $('rCasa').hidden = false; $('rCasa').textContent = c.familia || (si ? 'Ejemplo' : 'A oscuras');
+  if (mover) acercar(c);
+}
+$('forma').addEventListener('submit', e => {
+  e.preventDefault(); const f = $('familia').value.trim().replace(/^familia\s+/i, ''); if (!f || !elegida) { $('familia').focus(); return; }
+  Object.assign(elegida, { ejemplo: false, familia: f, deseo: $('texto').value.trim(), mia: true, meta: 1 });
+  if (quieto) { elegida.luz = 1; iluminar(elegida); }
+  e.target.reset(); guardar(); contar(); mostrar(elegida, false);
+  $('nota').textContent = `Ya está en el mapa. Queda guardada solo en este dispositivo.`;
+});
+$('apagar').addEventListener('click', () => { const c = elegida; delete c.familia; delete c.deseo; delete c.mia; c.meta = 0; if (quieto) { c.luz = 0; iluminar(c); } guardar(); contar(); mostrar(c, false); });
+document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => { cerrar(); volar(...general()); }));
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (enFiesta) terminar(); else if (!$('casa').hidden || !$('buscador').hidden) { cerrar(); volar(...general()); } });
+
+const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const fila = (t, f) => { const li = document.createElement('li'); if (!f) { li.className = 'sub'; li.textContent = t; return li; } const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; li.append(b); return li; };
+const calles = P.calles.map(n => ({ n, puntos: P.rotulos.filter(r => P.calles[r[0]] === n), casas: casas.filter(c => c.calle === n) })).filter(c => c.puntos.length);
+function verCalle(c) {
+  const p = c.puntos.reduce((a, b) => Math.hypot(b[1] - CX, b[2] - CZ) < Math.hypot(a[1] - CX, a[2] - CZ) ? b : a);
+  const cerca = [...c.casas].sort((a, b) => Math.hypot(a.x - p[1], a.z - p[2]) - Math.hypot(b.x - p[1], b.z - p[2])).slice(0, 12);
+  volar(...mirar(p[1], p[2], 14, 34, 42));
+  $('lista').replaceChildren(fila(`${c.n}: tocá tu casa en el mapa o elegí una de acá`), ...cerca.map((h, i) => fila(`Casa ${i + 1}${h.familia ? `, familia ${h.familia}` : ''}`, () => mostrar(h))));
+}
+function listar() {
+  const q = llano($('q').value.trim()), va = t => llano(t).includes(q);
+  const f = casas.filter(c => c.familia && va(c.familia)).slice(0, 20).map(c => fila(`Familia ${c.familia}`, () => mostrar(c)));
+  const l = P.lugares.filter(x => va(x[0])).map(x => fila(x[0], () => volar(...mirar(x[1], x[2], 14, 34, 42))));
+  const k = calles.filter(c => va(c.n)).map(c => fila(c.n, () => verCalle(c)));
+  $('lista').replaceChildren(...f, ...l, ...k);
+  if (!f.length && !l.length && !k.length) $('lista').append(fila('No encontramos nada con ese nombre. Probá con una calle cercana.'));
+}
+$('q').addEventListener('input', listar);
+$('buscar').addEventListener('click', () => { cerrar(); $('buscador').hidden = false; listar(); $('q').focus({ preventScroll: true }); });
+
+/* tocar una casa (sin confundirlo con arrastrar) */
+const rayo = new THREE.Raycaster(), punta = new THREE.Vector2(); let abajo = null;
+const casaEn = e => { punta.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); rayo.setFromCamera(punta, camara); const h = rayo.intersectObject(toque)[0]; return h ? casas[h.instanceId] : null; };
+const lienzo = renderer.domElement;
+lienzo.addEventListener('pointerdown', e => { abajo = e.isPrimary ? [e.clientX, e.clientY] : null; });
+lienzo.addEventListener('pointerup', e => { if (!abajo || enFiesta || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 8) return; const c = casaEn(e); if (c) mostrar(c); });
+lienzo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons && !enFiesta) lienzo.style.cursor = casaEn(e) ? 'pointer' : 'grab'; });
+
+/* medianoche */
+let voces = [];
+function empezar() {
+  cerrar(); enFiesta = true; const l = encendidas(), a = deseosLuz.geometry.attributes;
+  for (let i = 0; i < casas.length * POR; i++) {
+    const c = l[i / POR | 0];
+    if (!c) { a.d.setXYZW(i, 0, 0, 0, 1e6); continue; }
+    a.position.setXYZ(i, c.vela.x, 1, c.vela.z); a.d.setXYZW(i, entre(-20, 20), entre(24, 105), entre(-20, 20), entre(0, 9)); col.set(c.mia ? '#fff3c8' : elegir(['#ffb14e', '#ffc873', '#ff9a4a'])); a.color.setXYZ(i, col.r, col.g, col.b);
+  }
+  for (const k in a) a[k].needsUpdate = true;
+  voces = [...l.filter(c => c.mia && c.deseo), ...l.filter(c => !c.mia).sort(() => Math.random() - .5)];
+  deseosLuz.visible = true; fuegos.visible = !quieto; uFiesta.value = quieto ? 14 : -4;
+  $('fiesta').hidden = false; $('cabeza').hidden = $('pie').hidden = true; $('voz').hidden = true; $('saludo').textContent = '';
+  volar(...mirar(CX, CZ, 75, 48, 135, 40), 4);
+  $('volver').focus({ preventScroll: true });
+}
+function terminar() { enFiesta = false; deseosLuz.visible = fuegos.visible = false; uFiesta.value = -1; $('fiesta').hidden = true; $('cabeza').hidden = $('pie').hidden = false; volar(...general()); $('medianoche').focus({ preventScroll: true }); }
+$('medianoche').addEventListener('click', empezar); $('volver').addEventListener('click', terminar);
+const texto = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
+function relatar(t) {
+  if (t < 0) { texto('hora', `23:59:${60 - Math.ceil(-t)}`); return; }
+  texto('hora', '00:00'); texto('saludo', '¡Feliz Año Nuevo!');
+  if (t > 3 && voces.length) { const c = voces[Math.floor((t - 3) / 4.5) % voces.length]; $('voz').hidden = false; texto('vozDeseo', c.deseo || 'Feliz año para todos.'); texto('vozFamilia', c.familia ? `Familia ${c.familia}` : 'Deseo de ejemplo'); }
+}
+
+/* rótulos sobre el mapa */
+const rotulos = P.lugares.map(([t, x, z]) => [t, x, 5.5, z]).map(([t, x, y, z]) => { const el = document.createElement('div'); el.className = 'rotulo'; el.textContent = t; $('rotulos').append(el); return { el, p: new THREE.Vector3(x, y, z) }; });
+const v = new THREE.Vector3();
+function ubicar(el, p) { v.copy(p).project(camara); el.style.visibility = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 ? '' : 'hidden'; el.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; }
+
+/* conservar lo escrito si la página se actualiza */
+const vivo = window.claude?.hot;
+vivo?.snapshot?.(() => ({ casa: elegida ? [elegida.x, elegida.z] : null, f: $('familia').value, t: $('texto').value }));
+vivo?.ready?.(d => { const c = d?.casa && casas.find(c => c.x === d.casa[0] && c.z === d.casa[1]); if (c) { mostrar(c); $('familia').value = d.f || ''; $('texto').value = d.t || ''; } });
+
+/* ---------- animación ---------- */
+const reloj = new THREE.Clock(), pc = new THREE.Vector3(), derecha = new THREE.Vector3(); let cuadros = 0, lapso = 0;
+sombrear(control.target);
+renderer.setAnimationLoop(() => {
+  const bruto = Math.min(reloj.getDelta(), 1), dt = Math.min(bruto, .05); uTiempo.value += dt;
+  for (const c of casas) if (c.luz !== c.meta) { c.luz = c.meta > c.luz ? Math.min(c.luz + dt / 1.4, 1) : Math.max(c.luz - dt / .6, 0); iluminar(c); }
+  if (vuelo) { vuelo.t = Math.min(vuelo.t + dt / vuelo.s, 1); const k = vuelo.t < .5 ? 4 * vuelo.t ** 3 : 1 - (-2 * vuelo.t + 2) ** 3 / 2; camara.position.lerpVectors(vuelo.a, vuelo.b, k); control.target.lerpVectors(vuelo.c, vuelo.d, k); if (vuelo.t === 1) vuelo = null; }
+  control.target.x = THREE.MathUtils.clamp(control.target.x, -690, 690); control.target.z = THREE.MathUtils.clamp(control.target.z, -690, 690);
+  control.update();
+  if (enFiesta) { uFiesta.value += dt; relatar(uFiesta.value); }
+  if (!vuelo) sombrear(control.target);
+  derecha.setFromMatrixColumn(camara.matrixWorld, 0);
+  const cerca = camara.position.distanceTo(control.target) < 210;
+  for (const k of carteles) { k.o.visible = cerca; if (cerca) k.o.rotation.y = Math.cos(k.ang) * derecha.x - Math.sin(k.ang) * derecha.z < 0 ? k.ang + Math.PI : k.ang; }
+  renderer.render(escena, camara);
+  cuadros++; lapso += bruto;                                  // si el equipo no da abasto, bajar la resolución
+  if (lapso > 2.5) { if (cuadros / lapso < 26 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - .5)); medir(); } cuadros = lapso = 0; }
+  const puestos = [];                                        // si dos carteles se pisan, el segundo se esconde
+  rotulos.forEach(r => {
+    r.el.hidden = enFiesta || !!elegida; if (r.el.hidden) return; ubicar(r.el, r.p);
+    const x = v.x * innerWidth / 2, y = v.y * innerHeight / 2;
+    if (puestos.some(p => Math.abs(p[0] - x) < 105 && Math.abs(p[1] - y) < 26)) r.el.style.visibility = 'hidden'; else puestos.push([x, y]);
+  });
+  if (elegida) ubicar($('rCasa'), pc.set(elegida.x, elegida.h + 2.3, elegida.z));
+});
+}
+</script>
+</body>
+</html>
