@@ -41,7 +41,7 @@ alter table velitas.mapa enable row level security;
 create or replace function velitas.subir_version() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if (tg_op <> 'INSERT' and old.estado = 'aprobado') or (tg_op <> 'DELETE' and new.estado = 'aprobado') then
-    update velitas.mapa set version = version + 1;
+    update velitas.mapa set version = version + 1 where uno;
   end if;
   return null;
 end $$;
