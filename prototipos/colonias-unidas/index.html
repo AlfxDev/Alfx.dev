@@ -36,6 +36,7 @@ footer small{max-width:430px;font-size:13px;line-height:1.35;color:var(--suave);
 .panel .deseo{font-size:19px;line-height:1.4;color:var(--vela)}
 .panel .nota{font-size:14px;color:var(--suave)}
 .cerrar{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;font-size:24px;line-height:1}
+.fallo{color:var(--tierra);font-weight:600}.panel .fallo:empty{display:none}
 label{display:block;margin-top:14px;font-weight:500;font-size:15px}
 input:not([type=checkbox]),textarea{width:100%;margin-top:5px;padding:11px 12px;border-radius:9px;border:1px solid var(--linea);background:var(--noche);font-size:16px}
 textarea{resize:none;height:76px;display:block}
@@ -80,6 +81,7 @@ label.ok input{width:22px;height:22px;flex:none;accent-color:var(--vela)}
     <p class="deseo" id="deseo"></p>
     <p class="nota" id="nota"></p>
     <button class="accion" id="apagar">Apagar y borrar mi casa</button>
+    <p class="fallo" id="fallo2" role="alert"></p>
   </div>
   <form id="forma">
     <p class="nota" id="invita"></p>
@@ -87,8 +89,11 @@ label.ok input{width:22px;height:22px;flex:none;accent-color:var(--vela)}
     <input id="familia" maxlength="40" autocomplete="off" required>
     <label for="texto">Un deseo para el pueblo (opcional)</label>
     <textarea id="texto" maxlength="90"></textarea>
-    <label class="ok" for="acepto"><input type="checkbox" id="acepto" required>Acepto que el apellido se vea en el mapa</label>
-    <button class="luz">Prender la velita</button>
+    <div id="pideContacto" hidden><label for="contacto">WhatsApp o alguien que te conozca (opcional)</label>
+    <input id="contacto" maxlength="80" autocomplete="off"><p class="nota">Solo lo ve quien aprueba, para confirmar que es tu casa. Después se borra.</p></div>
+    <label class="ok" for="acepto"><input type="checkbox" id="acepto" required>Acepto que el apellido y el deseo se vean en el mapa</label>
+    <p class="fallo" id="fallo" role="alert"></p>
+    <button class="luz" id="prender">Prender la velita</button>
   </form>
 </section>
 
@@ -103,7 +108,7 @@ label.ok input{width:22px;height:22px;flex:none;accent-color:var(--vela)}
 <footer id="pie">
   <button class="luz" id="medianoche">Ver la medianoche</button>
   <button id="buscar">Buscar mi casa</button>
-  <small>Primera versión: las velitas encendidas son de ejemplo. Datos: © OpenStreetMap, Overture Maps, Microsoft y Google (CC BY 4.0)</small>
+  <small id="pieTexto">Primera versión: las velitas encendidas son de ejemplo. Datos: © OpenStreetMap, Overture Maps, Microsoft y Google (CC BY 4.0)</small>
 </footer>
 
 <div id="fiesta" hidden>
@@ -117,12 +122,13 @@ label.ok input{width:22px;height:22px;flex:none;accent-color:var(--vela)}
 
 <script type="module">
 const $ = id => document.getElementById(id);
-let THREE, OrbitControls, mergeGeometries;
+let THREE, OrbitControls, mergeGeometries, conectado = false, llamar;
 const BYTES = 148000;                           // tamaño aproximado de pueblo.json, para la barra
 try {
   THREE = await import('three');
   ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
   ({ mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'));
+  try { ({ conectado, llamar } = await import('./api.js')); } catch {}
   const r = await fetch('pueblo.json'); if (!r.ok) throw new Error('pueblo.json ' + r.status);
   const lector = r.body.getReader(), partes = []; let van = 0;
   for (let x; !(x = await lector.read()).done;) { partes.push(x.value); van += x.value.length; $('avance').value = Math.min(van / BYTES, 1); }
@@ -231,7 +237,7 @@ plano(P.tierra, '#b2593b', .05); plano(P.asfalto, '#5c6266', .09);
 const DESEOS = ['Que no falte salud en ninguna mesa.', 'Por los que están lejos y hoy vuelven con esta luz.', 'Que llueva cuando tenga que llover.', 'Trabajo para todos los que buscan.', 'Un beso al cielo para la abuela.', 'Que los chicos crezcan felices acá.', 'Gracias, vecinos, por este año.', 'Que el año nuevo nos encuentre juntos.', 'Por más mates en la vereda.', 'Mucha fuerza para quien la necesite.', 'Que nadie pase las fiestas solo.', 'Paz en cada casa del pueblo.'];
 const PAREDES = ['#f0e2c8', '#e9b99a', '#a9cfc6', '#f3cf87', '#e6e4dc', '#d98f78', '#b9c9a0'], TECHOS = ['#a5452f', '#8a3a2c', '#7f8b8c', '#93a0a1', '#5e6f70'];
 /* velitas de ejemplo: sin apellido, para no atribuirle nada a una casa real */
-const casas = P.casas.map(([x, z, ry, w, d, calle], id) => { const ej = azar() < .24; return { id, x, z, ry, w, d, calle: calle < 0 ? '' : P.calles[calle], h: entre(1.6, 2.1), pared: elegir(PAREDES), techo: elegir(TECHOS), ejemplo: ej, deseo: ej ? elegir(DESEOS) : '', luz: +ej, meta: +ej }; });
+const casas = P.casas.map(([x, z, ry, w, d, calle], id) => { const ej = !conectado && azar() < .24; return { id, clave: `${x}_${z}`, x, z, ry, w, d, calle: calle < 0 ? '' : P.calles[calle], h: entre(1.6, 2.1), pared: elegir(PAREDES), techo: elegir(TECHOS), ejemplo: ej, deseo: ej ? elegir(DESEOS) : '', luz: +ej, meta: +ej }; });
 
 const local = (c, x, z) => ({ x: c.x + x * Math.cos(c.ry) + z * Math.sin(c.ry), z: c.z - x * Math.sin(c.ry) + z * Math.cos(c.ry) });
 const prisma = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-.5, 0), new THREE.Vector2(.5, 0), new THREE.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2);
@@ -344,37 +350,78 @@ addEventListener('resize', medir); medir();
 { const [p, m] = general(); camara.position.copy(p); control.target.copy(m); control.update(); }
 
 /* ---------- estado e interfaz ---------- */
-const CLAVE = 'velitas-colonias-unidas-v1';
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(casas.filter(c => c.mia).map(c => [c.x, c.z, c.familia, c.deseo]))); } catch {} };
-try { for (const [x, z, f, d] of JSON.parse(localStorage.getItem(CLAVE) || '[]')) { const c = casas.find(c => Math.hypot(c.x - x, c.z - z) < 1); if (c) Object.assign(c, { ejemplo: false, familia: String(f), deseo: String(d || ''), mia: true, luz: 1, meta: 1 }); } } catch {}
+const CLAVE = conectado ? 'velitas-cu-mias-v1' : 'velitas-colonias-unidas-v1';
+const porClave = new Map(casas.map(c => [c.clave, c]));
+/* c.mia: { id, llave, estado } si se registró en la base, o true en la demostración */
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(casas.filter(c => c.mia).map(c => [c.x, c.z, c.propia?.[0] ?? c.familia, c.propia?.[1] ?? c.deseo, c.mia]))); } catch {} };
+try { for (const [x, z, f, d, m] of JSON.parse(localStorage.getItem(CLAVE) || '[]')) { const c = casas.find(c => Math.hypot(c.x - x, c.z - z) < 1); if (c && (!conectado || m?.id)) Object.assign(c, { ejemplo: false, familia: String(f), deseo: String(d || ''), propia: [String(f), String(d || '')], mia: conectado ? m : true, luz: 1, meta: 1 }); } } catch {}
+if (conectado) { $('pideContacto').hidden = false; $('pieTexto').textContent = $('pieTexto').textContent.replace(/^.*?ejemplo\. /, ''); }
 casas.forEach(iluminar);
 let elegida = null, enFiesta = false;
-const encendidas = () => casas.filter(c => c.familia || c.ejemplo);
+const encendidas = () => casas.filter(c => (c.familia || c.ejemplo) && !(conectado && c.mia && c.mia.estado !== 'aprobado'));
 function contar() { $('n').textContent = encendidas().length; $('de').textContent = `de ${casas.length.toLocaleString('es-AR')} casas encendidas`; }
 contar();
 { const h = new Date(), dias = Math.round((new Date(h.getFullYear() + 1, 0, 1) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
   $('faltan').textContent = `Tocá una casa y prendé su velita. ${dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`} para Año Nuevo.`; }
 
 function cerrar() { elegida = null; $('casa').hidden = $('buscador').hidden = true; $('rCasa').hidden = true; }
+const NOTAS = { pendiente: 'Tu pedido está esperando aprobación. Mientras tanto, solo vos ves esta luz.', aprobado: 'Es tu casa y ya la ve todo el pueblo.', rechazado: 'No pudimos confirmar que esta sea tu casa. Podés borrarla y pedirla de nuevo con un contacto.' };
+const notaMia = c => c.mia === true ? 'Es tu velita. Queda guardada solo en este dispositivo.' : NOTAS[c.mia.estado] || '';
 function mostrar(c, mover = true) {
   cerrar(); elegida = c; $('casa').hidden = false;
   const si = !!(c.familia || c.ejemplo), donde = c.calle ? `Casa cerca de ${c.calle}` : 'Casa sin nombre';
   $('titulo').textContent = c.familia ? `Familia ${c.familia}` : donde;
   $('prendida').hidden = !si; $('forma').hidden = !!c.familia; $('invita').textContent = si ? '¿Es tu casa? Ponele tu apellido y tu deseo.' : 'Todavía está a oscuras. ¿Es la tuya?';
   $('deseo').textContent = c.deseo || 'Prendió su velita por el pueblo.';
-  $('nota').textContent = c.mia ? 'Es tu velita. Queda guardada solo en este dispositivo.' : 'Velita de ejemplo: nadie registró esta casa todavía.';
+  $('nota').textContent = c.mia ? notaMia(c) : c.familia ? '' : 'Velita de ejemplo: nadie registró esta casa todavía.';
   $('apagar').hidden = !c.mia;
-  $('rCasa').hidden = false; $('rCasa').textContent = c.familia || (si ? 'Ejemplo' : 'A oscuras');
+  $('fallo').textContent = $('fallo2').textContent = ''; $('rCasa').hidden = false; $('rCasa').textContent = c.familia || (si ? 'Ejemplo' : 'A oscuras');
   if (mover) acercar(c);
 }
-$('forma').addEventListener('submit', e => {
-  e.preventDefault(); const f = $('familia').value.trim().replace(/^familia\s+/i, ''); if (!f || !elegida) { $('familia').focus(); return; }
-  Object.assign(elegida, { ejemplo: false, familia: f, deseo: $('texto').value.trim(), mia: true, meta: 1 });
-  if (quieto) { elegida.luz = 1; iluminar(elegida); }
-  e.target.reset(); guardar(); contar(); mostrar(elegida, false);
-  $('nota').textContent = `Ya está en el mapa. Queda guardada solo en este dispositivo.`;
+const alInstante = c => { if (quieto) { c.luz = c.meta; iluminar(c); } };
+function apagarCasa(c) { delete c.familia; delete c.deseo; delete c.mia; delete c.propia; c.meta = 0; alInstante(c); }
+$('forma').addEventListener('submit', async e => {
+  e.preventDefault(); const c = elegida, f = $('familia').value.trim().replace(/^familia\s+/i, ''), d = $('texto').value.trim(); if (!f || !c) { $('familia').focus(); return; }
+  let mia = true;
+  if (conectado) {
+    $('fallo').textContent = ''; $('prender').disabled = true;
+    try { mia = await llamar('registrar_casa', { p_casa: c.clave, p_familia: f, p_deseo: d, p_contacto: $('contacto').value.trim(), p_acepto: $('acepto').checked }); }
+    catch (x) { $('fallo').textContent = x.message; return; }
+    finally { $('prender').disabled = false; }
+  }
+  Object.assign(c, { ejemplo: false, familia: f, deseo: d, propia: [f, d], mia, meta: 1 }); alInstante(c);
+  $('forma').reset(); guardar(); contar(); if (elegida === c) mostrar(c, false);
 });
-$('apagar').addEventListener('click', () => { const c = elegida; delete c.familia; delete c.deseo; delete c.mia; c.meta = 0; if (quieto) { c.luz = 0; iluminar(c); } guardar(); contar(); mostrar(c, false); });
+$('apagar').addEventListener('click', async () => {
+  const c = elegida, b = $('apagar');
+  if (conectado && c.mia?.id) {
+    b.disabled = true; $('fallo2').textContent = '';
+    try { await llamar('borrar_mi_casa', { p_id: c.mia.id, p_llave: c.mia.llave }); } catch (x) { $('fallo2').textContent = x.message; return; } finally { b.disabled = false; }
+  }
+  apagarCasa(c); guardar(); contar(); if (elegida === c) mostrar(c, false);
+  if (conectado) { version = null; sincronizar(); }
+});
+
+/* ---------- mapa compartido ---------- */
+let version = null, ocupado = false;
+async function sincronizar() {
+  if (!conectado || ocupado || document.hidden) return; ocupado = true;
+  try {
+    for (const c of casas) if (c.mia?.id && c.mia.estado === 'pendiente') {
+      const e = await llamar('mi_casa', { p_id: c.mia.id, p_llave: c.mia.llave });
+      if (!e) apagarCasa(c); else if (e !== c.mia.estado) c.mia.estado = e; else continue;
+      guardar(); contar(); version = null; if (elegida === c) mostrar(c, false);
+    }
+    if (version !== null && await llamar('version_mapa') === version) return;
+    const m = await llamar('velitas_mapa'), estan = new Set();
+    for (const [k, familia, deseo] of m.velitas) { const c = porClave.get(k); if (!c) continue; estan.add(c); if (c.familia !== familia || c.deseo !== deseo) { Object.assign(c, { familia, deseo }); if (elegida === c) mostrar(c, false); } c.meta = 1; alInstante(c); }
+    for (const c of casas) if (c.familia && !estan.has(c) && (!c.mia || c.mia.estado === 'aprobado')) { apagarCasa(c); guardar(); if (elegida === c) mostrar(c, false); }
+    version = m.version; contar();
+  } catch (e) { console.warn('Sin sincronizar:', e.message); } finally { ocupado = false; }
+}
+if (conectado) { sincronizar(); setInterval(sincronizar, 45000 + Math.random() * 20000); document.addEventListener('visibilitychange', sincronizar); }
+function abrirEnlace() { const c = porClave.get(location.hash.replace(/^#casa=/, '')); if (c) mostrar(c); }
+addEventListener('hashchange', abrirEnlace); setTimeout(abrirEnlace);
 document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => { cerrar(); volar(...general()); }));
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (enFiesta) terminar(); else if (!$('casa').hidden || !$('buscador').hidden) { cerrar(); volar(...general()); } });
 
@@ -409,7 +456,7 @@ lienzo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !
 /* medianoche */
 let voces = [];
 function empezar() {
-  cerrar(); enFiesta = true; const l = encendidas(), a = deseosLuz.geometry.attributes;
+  cerrar(); enFiesta = true; const l = casas.filter(c => c.familia || c.ejemplo), a = deseosLuz.geometry.attributes;
   for (let i = 0; i < casas.length * POR; i++) {
     const c = l[i / POR | 0];
     if (!c) { a.d.setXYZW(i, 0, 0, 0, 1e6); continue; }
@@ -438,8 +485,8 @@ function ubicar(el, p) { v.copy(p).project(camara); el.style.visibility = v.z < 
 
 /* conservar lo escrito si la página se actualiza */
 const vivo = window.claude?.hot;
-vivo?.snapshot?.(() => ({ casa: elegida ? [elegida.x, elegida.z] : null, f: $('familia').value, t: $('texto').value }));
-vivo?.ready?.(d => { const c = d?.casa && casas.find(c => c.x === d.casa[0] && c.z === d.casa[1]); if (c) { mostrar(c); $('familia').value = d.f || ''; $('texto').value = d.t || ''; } });
+vivo?.snapshot?.(() => ({ casa: elegida ? [elegida.x, elegida.z] : null, f: $('familia').value, t: $('texto').value, k: $('contacto').value }));
+vivo?.ready?.(d => { const c = d?.casa && casas.find(c => c.x === d.casa[0] && c.z === d.casa[1]); if (c) { mostrar(c); $('familia').value = d.f || ''; $('texto').value = d.t || ''; $('contacto').value = d.k || ''; } });
 
 /* ---------- animación ---------- */
 const reloj = new THREE.Clock(), pc = new THREE.Vector3(), derecha = new THREE.Vector3(); let cuadros = 0, lapso = 0;
