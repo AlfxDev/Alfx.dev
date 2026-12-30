@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<title>¿Posta o trucho? — Ep. 1</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07070a}
+#root{position:relative;width:1080px;height:1920px;font-family:Inter,sans-serif;color:#ece8e1;background:#07070a;overflow:hidden}
+.t{position:absolute;left:124px;top:290px;width:800px;font-weight:900;font-size:106px;line-height:.98;letter-spacing:-.045em}
+.t b{color:#ff4f54;font-weight:900}
+#msg{position:absolute;z-index:0;left:124px;top:660px;width:800px;background:#1c1b22;border-radius:12px 44px 44px 44px;padding:38px 42px 32px}
+#from{font-size:38px;font-weight:700;color:#a9a4b0;margin-bottom:22px}
+#body{font-size:47px;line-height:1.32;font-weight:500;letter-spacing:-.015em}
+.k{position:relative;display:inline-block;z-index:1;white-space:nowrap}
+.k i{position:absolute;z-index:-1;left:-8px;right:-8px;top:4px;bottom:2px;background:#e5262b;border-radius:8px;transform:scaleX(0);transform-origin:0 50%}
+#link{color:#7db4ff;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:3px}
+#hora{font-size:32px;color:#a9a4b0;text-align:right;margin-top:16px}
+#sello{position:absolute;left:174px;top:745px;width:690px;text-align:center;font-weight:900;font-size:156px;letter-spacing:-.04em;background:#e5262b;color:#fff;padding:14px 0 26px;border-radius:18px}
+#timer{position:absolute;left:124px;top:1150px;width:800px;height:120px}
+#barra{position:absolute;left:0;top:46px;width:650px;height:28px;border-radius:14px;background:#2a2932;overflow:hidden}
+#barra i{position:absolute;inset:0;background:#e5262b;transform-origin:0 50%}
+.n{position:absolute;right:0;top:0;width:120px;text-align:right;font-weight:900;font-size:112px;line-height:120px;font-variant-numeric:tabular-nums}
+.p{position:absolute;left:124px;top:1130px;width:800px;font-size:52px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+#fin{position:absolute;left:124px;top:930px;width:790px;font-size:56px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+#fin p+p{margin-top:44px;color:#a9a4b0}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1080" data-height="1920">
+  <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="28" data-track-index="9" data-volume="0.8"></audio>
+  <div id="t1" class="t">Te llega esto.<br><b>¿Posta o trucho?</b></div>
+  <div id="t2" class="t">Mirá el <b>final del link</b></div>
+  <div id="t3" class="t">Te <b>apura</b> para que no pienses</div>
+  <div id="t4" class="t">Es <b>poca plata</b> a propósito</div>
+  <div id="t5" class="t" style="font-size:128px">No toques el link. <b>Abrí la app vos.</b></div>
+  <div id="msg" data-layout-allow-occlusion data-layout-allow-overlap>
+    <div id="from">Número desconocido</div>
+    <div id="body">Tu paquete está retenido. Pagá <span class="k" id="k3"><i></i>$1.850</span> de envío. <span class="k" id="k2"><i></i>Vence hoy</span>:<br><span class="k" id="k1"><i></i><span id="link">correo-entregas.top</span></span></div>
+    <div id="hora">14:32</div>
+  </div>
+  <div id="timer"><div id="barra"><i></i></div>
+    <div class="n">5</div><div class="n">4</div><div class="n">3</div><div class="n">2</div><div class="n">1</div></div>
+  <div id="p2" class="p">Una dirección “.top” que no es la oficial del correo la registra cualquiera.</div>
+  <div id="p3" class="p">Si es verdad, mañana también lo vas a poder pagar.</div>
+  <div id="p4" class="p">No quieren los $1.850: quieren los datos de tu tarjeta.</div>
+  <div id="sello" data-layout-allow-overlap>TRUCHO</div>
+  <div id="fin"><p>Mandáselo a quien siempre está esperando un paquete.</p><p>Mañana, otro.</p></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+const inn=(s,t)=>tl.fromTo(s,{autoAlpha:0,y:46},{autoAlpha:1,y:0,duration:.4,ease:"power4.out"},t);
+const out=(s,t)=>tl.to(s,{autoAlpha:0,duration:.18,ease:"power2.in"},t);
+gsap.set(["#t2","#t3","#t4","#t5","#p2","#p3","#p4","#fin","#sello","#timer"],{autoAlpha:0});
+gsap.set(".n",{autoAlpha:0});
+tl.fromTo("#msg",{scale:.9,y:60},{scale:1,y:0,duration:.55,ease:"back.out(1.6)"},0);
+tl.fromTo("#t1",{y:30},{y:0,duration:.5,ease:"power4.out"},0);
+tl.fromTo("#msg",{scale:1},{scale:1.03,duration:7.8,ease:"none",immediateRender:false},1.2);
+inn("#timer",3.7);
+tl.fromTo("#barra i",{scaleX:1},{scaleX:0,duration:5,ease:"none"},4);
+document.querySelectorAll(".n").forEach((n,i)=>{tl.set(n,{autoAlpha:1},4+i);tl.fromTo(n,{scale:1.35},{scale:1,duration:.3,ease:"power3.out",immediateRender:false},4+i);if(i<4)tl.set(n,{autoAlpha:0},5+i)});
+tl.set("#timer",{autoAlpha:0},9);
+tl.set("#sello",{autoAlpha:1},9).fromTo("#sello",{scale:2.4,rotation:-16},{scale:1,rotation:-7,duration:.28,ease:"power4.in"},9);
+tl.to("#msg",{scale:1,rotation:.8,duration:.12,ease:"power2.out"},9.26).to("#msg",{rotation:0,duration:.4,ease:"elastic.out(1,.4)"},9.38);
+out("#sello",10.4);out("#t1",10.4);
+[["#t2","#p2","#k1",10.6,15.4],["#t3","#p3","#k2",15.6,19.4],["#t4","#p4","#k3",19.6,23.2]].forEach(([t,p,k,a,b])=>{
+ inn(t,a);tl.fromTo(k+" i",{scaleX:0},{scaleX:1,duration:.4,ease:"power3.inOut"},a+.15);inn(p,a+.4);
+ if(k==="#k1")tl.to("#link",{color:"#fff",duration:.2},a+.3);
+ out([t,p],b);tl.to(k+" i",{scaleX:0,duration:.25,ease:"power2.in"},b);if(k==="#k1")tl.to("#link",{color:"#7db4ff",duration:.2},b);});
+tl.to("#msg",{autoAlpha:0,y:-60,duration:.25,ease:"power2.in"},23.15);
+inn("#t5",23.45);inn("#fin p:first-child",24.1);tl.set("#fin",{autoAlpha:1},24);inn("#fin p:last-child",25);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>
