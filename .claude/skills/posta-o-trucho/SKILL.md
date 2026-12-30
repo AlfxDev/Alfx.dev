@@ -5,15 +5,16 @@ description: Guiona, produce y analiza los videos verticales de la serie "¿Post
 
 # ¿Posta o trucho?
 
-Serie diaria: aparece un mensaje, web o perfil; el público tiene 5 segundos para decidir si es real; después se revelan las pistas. Conduce Alejandro, desarrollador del Chaco. Una vez por semana sale además un video resolviendo un problema de un comercio del barrio: ese es el que trae clientes.
+Serie diaria: aparece un mensaje, web o perfil; el público tiene 5 segundos para decidir si es real; después se revelan las pistas. La firma Alejandro, desarrollador del Chaco. Una vez por semana sale además un video resolviendo un problema de un comercio del barrio: ese es el que trae clientes.
 
 El objetivo es facturar con desarrollo, videos para marcas y charlas. Las vistas son un medio.
 
 ## Reglas que no se rompen
 
-- Voz real de Alejandro. Nunca una voz o cara de IA dando consejos: YouTube no monetiza personajes de IA que aconsejan sobre finanzas, salud o leyes.
+- Se puede usar voz de IA, pero la voz solo narra: nunca se presenta como experto, asesor ni persona real. YouTube no monetiza personajes de IA que aconsejan sobre finanzas, salud o leyes, ni contenido en serie sin aporte propio. Declarar la voz sintética al publicar cuando la plataforma lo pida.
+- Cada episodio lleva un caso y un análisis propios. Si dos guiones se pueden intercambiar cambiando una palabra, uno sobra.
 - Mensajes recreados, sin logos ni nombres de empresas o personas reales. Tapar teléfonos y datos.
-- Antes de mostrar un dominio, comprobar que no esté registrado por alguien.
+- Tapar parte de todo dominio falso (`correo-•••••.top`): puede ser de alguien o llevar a una estafa real.
 - Explicar cómo detectar el engaño, nunca cómo armarlo.
 - Alrededor de 1 de cada 3 casos es POSTA. Si siempre es trucho, no hay juego.
 - No inventar cifras ni casos. Todo dato lleva fuente; si no hay, se saca.
@@ -37,12 +38,24 @@ Monólogo a cámara (45–60 s): una idea incómoda en la primera frase, una esc
 1. `bash .claude/skills/posta-o-trucho/nuevo-episodio.sh <carpeta fuera del repo>`
 2. Editar `index.html`: textos de `#t2`–`#t4`, `#p2`–`#p4`, `#msg`, `#sello` y `#fin`. `#k1`–`#k3` marcan qué parte del mensaje se resalta con cada pista.
    Para un caso POSTA, cambiar el sello y su color a verde oscuro (`#157347`).
-3. Voz: grabarla en `assets/voz.wav` y agregar otro `<audio>` con `data-track-index="8"`. Mover los tiempos de la línea de tiempo a la voz, no al revés, y regenerar los efectos si cambian.
+3. Voz: editar `guion.json` y correr `voz.py <carpeta>` con un Python que tenga `kokoro-onnx` y `soundfile` (gratis y local; la primera vez baja unos 350 MB a la carpeta actual, así que correrlo siempre desde la misma y fuera del repo). Si una frase no entra en su tiempo, el script falla: acortar el texto. Con voz grabada, guardarla como `assets/voz.wav`.
 4. `npx hyperframes@0.10.82 check` tiene que terminar en "Check passed". Los avisos de zona segura se miran a ojo.
 5. `npx hyperframes@0.10.82 render -o episodio.mp4`
 6. Sacar cuadros con FFmpeg en 0, 5, 9.5, 13, 18, 22 y 26 s y **mirarlos** antes de entregar.
 
 `HYPERFRAMES_SKIP_SKILLS=1` evita que la herramienta instale skills globales.
+
+## Equipo
+
+| Paso | Quién |
+| --- | --- |
+| Guiones de la tanda | agente `guionista-videos` |
+| Voz, animación y render | scripts de esta carpeta, sin agente |
+| Control | agente `revisor-videos`, uno por episodio |
+| Publicación | sesión principal, con el conector de Buffer |
+| Resultados | agente `analista-videos` |
+
+Trabajar por tanda semanal para no agotar el límite del plan. Solo se programa lo que el revisor aprobó y Alejandro confirmó. Si el revisor rechaza dos veces, parar y avisar.
 
 ## Publicar
 

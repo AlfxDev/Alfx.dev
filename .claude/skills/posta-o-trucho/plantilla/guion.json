@@ -1,0 +1,8 @@
+[
+  {"t": 0.1,  "hasta": 4.0,  "texto": "Te llega esto. ¿Posta, o trucho?"},
+  {"t": 9.15, "hasta": 10.6, "texto": "¡Trucho!"},
+  {"t": 10.7, "hasta": 15.5, "texto": "Mirá el final del link. Si no es la dirección oficial, la pudo registrar cualquiera."},
+  {"t": 15.7, "hasta": 19.5, "texto": "Te apura para que no pienses. Si es verdad, puede esperar a mañana."},
+  {"t": 19.7, "hasta": 23.3, "texto": "Es poca plata a propósito. Lo que quieren es tu tarjeta."},
+  {"t": 23.5, "hasta": 27.9, "texto": "No toques el link: abrí la app vos. Mandáselo a quien espera un paquete."}
+]

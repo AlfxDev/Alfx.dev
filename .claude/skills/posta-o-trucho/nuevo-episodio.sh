@@ -8,7 +8,7 @@ aqui="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$dest/assets"
 dest="$(cd "$dest" && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-cp "$aqui/plantilla/index.html" "$dest/"
+cp "$aqui/plantilla/index.html" "$aqui/plantilla/guion.json" "$dest/"
 (cd "$tmp" && npm pack --silent gsap@3.15.0 @fontsource-variable/inter@5 >/dev/null
  for f in *.tgz; do mkdir "x-$f"; tar xzf "$f" -C "x-$f"; done
  cp x-gsap-*/package/dist/gsap.min.js "$dest/assets/"

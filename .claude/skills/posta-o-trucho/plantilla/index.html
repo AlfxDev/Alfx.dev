@@ -28,7 +28,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#07070a}
 </style></head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1080" data-height="1920">
-  <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="28" data-track-index="9" data-volume="0.8"></audio>
+  <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="28" data-track-index="9" data-volume="0.35"></audio>
+  <audio id="voz" src="assets/voz.wav" data-start="0" data-duration="28" data-track-index="8" data-volume="1"></audio>
   <div id="t1" class="t">Te llega esto.<br><b>¿Posta o trucho?</b></div>
   <div id="t2" class="t">Mirá el <b>final del link</b></div>
   <div id="t3" class="t">Te <b>apura</b> para que no pienses</div>
@@ -36,7 +37,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#07070a}
   <div id="t5" class="t" style="font-size:128px">No toques el link. <b>Abrí la app vos.</b></div>
   <div id="msg" data-layout-allow-occlusion data-layout-allow-overlap>
     <div id="from">Número desconocido</div>
-    <div id="body">Tu paquete está retenido. Pagá <span class="k" id="k3"><i></i>$1.850</span> de envío. <span class="k" id="k2"><i></i>Vence hoy</span>:<br><span class="k" id="k1"><i></i><span id="link">correo-entregas.top</span></span></div>
+    <div id="body">Tu paquete está retenido. Pagá <span class="k" id="k3"><i></i>$1.850</span> de envío. <span class="k" id="k2"><i></i>Vence hoy</span>:<br><span id="link">correo-•••••<span class="k" id="k1"><i></i>.top</span></span></div>
     <div id="hora">14:32</div>
   </div>
   <div id="timer"><div id="barra"><i></i></div>
@@ -65,8 +66,8 @@ tl.to("#msg",{scale:1,rotation:.8,duration:.12,ease:"power2.out"},9.26).to("#msg
 out("#sello",10.4);out("#t1",10.4);
 [["#t2","#p2","#k1",10.6,15.4],["#t3","#p3","#k2",15.6,19.4],["#t4","#p4","#k3",19.6,23.2]].forEach(([t,p,k,a,b])=>{
  inn(t,a);tl.fromTo(k+" i",{scaleX:0},{scaleX:1,duration:.4,ease:"power3.inOut"},a+.15);inn(p,a+.4);
- if(k==="#k1")tl.to("#link",{color:"#fff",duration:.2},a+.3);
- out([t,p],b);tl.to(k+" i",{scaleX:0,duration:.25,ease:"power2.in"},b);if(k==="#k1")tl.to("#link",{color:"#7db4ff",duration:.2},b);});
+ if(k==="#k1")tl.to("#k1",{color:"#fff",duration:.2},a+.3);
+ out([t,p],b);tl.to(k+" i",{scaleX:0,duration:.25,ease:"power2.in"},b);if(k==="#k1")tl.to("#k1",{color:"#7db4ff",duration:.2},b);});
 tl.to("#msg",{autoAlpha:0,y:-60,duration:.25,ease:"power2.in"},23.15);
 inn("#t5",23.45);inn("#fin p:first-child",24.1);tl.set("#fin",{autoAlpha:1},24);inn("#fin p:last-child",25);
 window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
